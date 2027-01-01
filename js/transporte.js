@@ -88,7 +88,8 @@ function seccionTransporte() {
   return '<div class="tras" id="transporte">' +
            subtituloConIcono(t('titulo_transporte'), '<rect x="5" y="3" width="14" height="14" rx="2"/><path d="M5 11h14M9 17l-2 4M15 17l2 4"/><circle cx="9" cy="13.5" r=".6"/><circle cx="15" cy="13.5" r=".6"/>') +
            bloque('transporte',
-             '<p class="ayuda">' + escapar(t('bus_intro')) + '</p>' +
+             '<p class="ayuda">' + escapar(t('bus_intro_1')) + ' <strong>' +
+               escapar(t('bus_intro_destacado')) + '</strong> ' + escapar(t('bus_intro_2')) + '</p>' +
              preguntaOpciones('quiere', t('bus_pregunta'), [
                { v: 'si', texto: t('opcion_si') },
                { v: 'no', texto: t('opcion_no') }

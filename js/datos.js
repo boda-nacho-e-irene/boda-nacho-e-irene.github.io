@@ -164,8 +164,8 @@ var GALERIA_FILAS = [
 
 
 /* Los textos de la página. Cada clave se usa con t('clave') (js/configuracion.js).
-   Los que llevan {algo} se rellenan al pintar. Las frases de *Inicio* van partidas
-   en tres para que no haya HTML dentro: el <strong> lo pone el código. */
+   Los que llevan {algo} se rellenan al pintar. Las frases de *Inicio* y la
+   del autobús van partidas para que no haya HTML dentro: el <strong> lo pone el código. */
 var TEXTOS = {
   presenta_rotulo: 'Nos casamos',
 
@@ -248,7 +248,9 @@ var TEXTOS = {
   resumen_playlist: '{n} canciones propuestas',
 
   titulo_transporte: 'Transporte',
-  bus_intro: 'Queremos facilitaros el transporte hasta el sitio a todos los que lo necesitéis. Tened en cuenta que después del evento continuaremos la fiesta en Aguilar y nos encantaría que nos acompañéis.',
+  bus_intro_1: 'Queremos facilitaros el transporte hasta el sitio a todos los que lo necesitéis. Tened en cuenta que después del evento',
+  bus_intro_destacado: 'continuaremos la fiesta en Aguilar',
+  bus_intro_2: 'y nos encantaría que nos acompañéis.',
   bus_pregunta: '¿Contamos contigo para el bus?',
   bus_parada: '¿Dónde lo coges o te deja?',
   bus_trayectos: '¿Qué trayectos?',
