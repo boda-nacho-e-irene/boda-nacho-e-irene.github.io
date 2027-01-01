@@ -44,5 +44,4 @@ function aplicarConfiguracion(c) {
 
   if (c.alergenos && c.alergenos.length) { ALERGENOS = c.alergenos; }
   if (c.secciones && c.secciones.length) { SECCIONES = c.secciones; }
-  if (c.transporte && c.transporte.length) { TRANSPORTE.trayectos = c.transporte; }
 }

@@ -242,17 +242,19 @@ function pintar(d) {
     if (id) { quitarCancion(id); }
   };
 
-  /* Las horas de cada recorrido y la X son la elección: un clic marca ese
-     tramo y el botón los envía. Un solo manejador en la sección, que las horas se repintan enteras. */
-  var cajaTransporte = document.getElementById('transporte');
-  if (cajaTransporte) {
-    cajaTransporte.onclick = function (e) {
-      var b = botonDe(e.target, this);
-      if (!b || !b.getAttribute('data-tramo')) return;
-      elegirTramo(b.getAttribute('data-tramo'), b.getAttribute('data-v'));
-    };
-    document.getElementById('enviar-transporte').onclick = enviarTransporte;
-  }
+  /* Un clic marca la opción y el botón de cada bloque la envía. */
+  document.getElementById('transporte').onclick = function (e) {
+    var b = botonDe(e.target, this);
+    var p = b && b.getAttribute('data-p');
+    if (p) { elegirBus(p, b.getAttribute('data-v')); }
+  };
+  document.getElementById('enviar-transporte').onclick = enviarTransporte;
+
+  document.getElementById('postboda').onclick = function (e) {
+    var b = botonDe(e.target, this);
+    if (b && b.getAttribute('data-p')) { elegirPostboda(b.getAttribute('data-v')); }
+  };
+  document.getElementById('enviar-postboda').onclick = enviarPostboda;
 
   ponerIconos();
   arrancarCuenta();
@@ -292,8 +294,8 @@ function restaurar(d) {
     }
     if (sueltos.length) { document.getElementById('otros').value = sueltos.join(', '); }
   }
-  if (d.ida) { marcarTramo('ida', String(d.ida)); }
-  if (d.vuelta) { marcarTramo('vuelta', String(d.vuelta)); }
+  restaurarBus(d.ida, d.vuelta);
+  if (d.postboda) { elegirPostboda({ SI: 'si', NO: 'no' }[d.postboda] || 'nose'); }
   if (d.nota) { document.getElementById('nota').value = d.nota; }
   if (d.asiste === 'SI') { elegir(true); }
   else if (d.asiste === 'NO') { elegir(false); }
@@ -304,9 +306,9 @@ function restaurar(d) {
   guardado.alergenos = !!d.alergenos;
   guardado.ida = !!d.ida;
   guardado.vuelta = !!d.vuelta;
+  guardado.postboda = !!d.postboda;
 
   repasarEnvioAlergias();
-  repasarEnvioTransporte();
   repasarBloques();
   montarIndice();
 }

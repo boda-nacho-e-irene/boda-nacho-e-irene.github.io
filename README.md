@@ -31,7 +31,7 @@ css/playlist.css
 css/cuenta.css    cuenta atrás y guardar la fecha
 css/sobre.css     el sobre, la entrada y el revelado
 css/galeria.css   el álbum de tiras de fotos de detrás del sobre
-js/datos.js       valores de respaldo: API, BODA, SECCIONES, TRANSPORTE,
+js/datos.js       valores de respaldo: API, BODA, SECCIONES, PARADAS_BUS,
                   LUGAR_FOTOS, GALERIA_FOTOS, GALERIA_FILAS, ALERGENOS,
                   RESPUESTAS, MAX_CANCIONES, TEXTOS, y el estado
 js/configuracion.js  lo de la hoja por encima de datos.js: aplicarConfiguracion(),
@@ -41,7 +41,7 @@ js/galeria.js     monta el álbum de detrás del sobre y lo vacía al abrirse
 js/sobre.js       abrir el sobre y revelar las secciones
 js/sobre3d.js     el sobre en 3D (Three.js): la escena, el gesto y la carta
 js/cuenta.js      js/calendario.js
-js/transporte.js  js/playlist.js     js/formulario.js
+js/transporte.js  js/postboda.js  js/playlist.js     js/formulario.js
 js/bloques.js     los formularios plegables, los resúmenes y los envíos
 js/indice.js      las flechas de saltar sección y el orden
                   de la página (lo hecho, al final)
@@ -126,7 +126,7 @@ La barra antes del `?` es obligatoria en repos de proyecto.
 ### Lo que se cambia desde la hoja (sin redesplegar)
 
 La pestaña `Configuracion` de la hoja manda sobre `js/datos.js`: fechas, lugar,
-transporte, fotos, orden de las secciones, alérgenos y los textos de la página.
+fotos, orden de las secciones, alérgenos y los textos de la página.
 Cada cambio aparece al recargar la invitación. No hace falta push ni deploy.
 
 La pestaña tiene bloques separados por una fila vacía. Cada uno empieza con su
@@ -139,10 +139,8 @@ nombre entre corchetes en la columna A:
   página ya no las usa, se pueden borrar.
 - `[FOTOS]`: columnas `src | ancho | alto | alt | pie`. `src` es una ruta del
   repo (`img/foto.webp`) o una URL `https://`.
-- `[TRANSPORTE]`: columnas `id | titulo | salidas | elegible`. `salidas` son las
-  horas separadas por comas; `elegible` es `SI` o `NO`.
-- `[PARADAS]`: columnas `trayecto | orden | lugar | detalle`, con el `id` del
-  trayecto de `[TRANSPORTE]`.
+- `[TRANSPORTE]` y `[PARADAS]`: la página ya no los usa, se pueden borrar. Las
+  paradas del autobús están en `PARADAS_BUS`, en `js/datos.js`.
 
 Un valor vacío, o un bloque que no está, significa «usa el de `js/datos.js`».
 Las fechas van en la celda como texto (`2027-07-17T12:30:00+02:00`); la hoja se
@@ -254,7 +252,7 @@ añade su
 entrada a `SECCIONES` en el mismo orden en que aparece.
 
 Orden de partida: presentación, inicio, fotos, el día, confirmar, alergias,
-cuenta atrás (con el *save the date* dentro), playlist, transporte. Dedicatoria,
+cuenta atrás (con el *save the date* dentro), playlist, transporte, postboda. Dedicatoria,
 alojamiento y sitio web no tienen contenido todavía y no se pintan (ver
 *Secciones sin contenido*).
 
@@ -300,8 +298,8 @@ dos y, al saltar a la sección, lo primero que se ve es un vacío. Solo pide má
 de una la sección cuyo contenido llene de verdad lo que pide.
 
 Reparto de hoy: **todas a una**. Ninguna tiene hoy contenido para más, y las
-que crecen —playlist con los resultados del buscador, transporte con sus dos
-recorridos— crecen solas cuando toca. Cada número vive en la hoja de su
+que crecen —playlist con los resultados del buscador, transporte con sus
+preguntas— crecen solas cuando toca. Cada número vive en la hoja de su
 sección (`css/portada.css`, `css/playlist.css`…), que es donde se toca para
 moverlo.
 
@@ -419,7 +417,7 @@ una, escribe su `<section>` en `pintar()` (`js/pintar.js`).
 
 Cada sección que nos pide algo lleva su formulario dentro y su propio botón de
 enviar, y guarda solo lo suyo: *Confirmar* manda `asiste` y `nota`, *Alergias*
-manda `alergenos`, *Transporte* manda `ida` y `vuelta`, y *Playlist* guarda cada canción
+manda `alergenos`, *Postboda* manda `postboda`, *Transporte* manda `ida` y `vuelta`, y *Playlist* guarda cada canción
 al añadirla. Ninguna espera a las demás, así que la invitación se contesta a
 trozos, en el orden que quiera el invitado.
 
@@ -454,8 +452,7 @@ donde la invitación se lee como una lista de recados (ver *Lo hecho, al
 final*).
 
 Los alérgenos sí son una sección aparte —antes vivían dentro de *Confirmar*
-porque compartían su botón de enviar—, y la elección de autobús de vuelta ha
-vuelto a *Transporte*, con los recorridos. En *Confirmar* se queda *Un mensaje
+porque compartían su botón de enviar—. En *Confirmar* se queda *Un mensaje
 para nosotros*: es lo único de esa sección que también tiene sentido para quien
 no puede venir, y allí no se lo esconde.
 
@@ -464,8 +461,8 @@ no puede venir, y allí no se lo esconde.
 Mientras falte algo, cada formulario se puede abrir con *Cambiar* y reenviar.
 Cuando está todo, queda cerrado y desde la invitación ya no se cambia nada:
 
-- Quien viene lo cierra al tener enviadas la asistencia, las alergias y los dos
-  autobuses. Las canciones son opcionales y no cuentan: cerrado el formulario
+- Quien viene lo cierra al tener enviadas la asistencia, las alergias, la
+  postboda y el autobús. Las canciones son opcionales y no cuentan: cerrado el formulario
   se pueden añadir hasta el tope, pero no quitar ni sustituir las que hay.
 - Quien no viene lo cierra al enviar la confirmación.
 
@@ -477,10 +474,10 @@ de aviso (`repasarCierre()`, en `js/bloques.js`). **Sin una implementación nuev
 del Apps Script no se cierra nada.**
 
 **Para reabrirle el formulario a un invitado**, vacía en la hoja la celda que
-haya que cambiar (`asiste`, `alergenos`, `ida` o `vuelta`). No hay ninguna marca
+haya que cambiar (`asiste`, `alergenos`, `postboda`, `ida` o `vuelta`). No hay ninguna marca
 aparte. También se puede corregir la celda a mano, sin reabrir nada.
 
-Por eso el autobús lleva botón de enviar en vez de guardarse al tocar la hora:
+Por eso el autobús lleva botón de enviar en vez de guardarse al tocar la opción:
 puede ser lo último que falte, y un toque equivocado lo dejaría cerrado.
 
 ### Quien no puede venir
@@ -571,38 +568,31 @@ con más servicios de los que uno cree.
 
 ## Transporte
 
-La sección la pinta `seccionTransporte()` (`js/transporte.js`) a partir de la
-constante
-`TRANSPORTE`: una lista de `trayectos`, cada uno con su `id`, su `titulo`, sus
-horas de `salidas` y sus `paradas` en orden (`lugar` y un `detalle` opcional
-con el punto exacto de recogida). Con `trayectos` vacío no hay sección, igual
-que con las fotos.
+`seccionTransporte()` (`js/transporte.js`) pinta un párrafo y tres preguntas: si
+contamos con el invitado para el bus, en qué parada lo coge o le deja y qué
+trayectos hace. Las dos últimas solo salen si dice que sí. No se enseñan
+horarios. Las paradas son `PARADAS_BUS`, en `js/datos.js`.
 
-Los trayectos se pintan en paralelo —ida a un lado, vuelta al otro, separados
-por una línea fina— en cuanto la pantalla llega a 23rem; por debajo se apilan.
-El `id` de cada uno sirve para enlazarlo directo (`…/?i=TOKEN#transporte-ida`).
+En la hoja acaba en dos celdas, `ida` (H) y `vuelta` (G), para que cada columna
+sea la lista de un autobús:
 
-### Elegir autobús de vuelta
-
-El trayecto marcado con `elegible: true` —y con más de una hora en `salidas`—
-saca sus horas como botones debajo de los recorridos, en la propia sección
-*Transporte*, más un «No lo necesito». Los pinta `camposVuelta()`, que añade
-también el botón de guardar, y la elección es exclusiva. Sin trayecto elegible
-no hay botones ni botón de enviar: la sección se queda en los recorridos.
-
-Lo elegido viaja a la hoja en su propio POST, con el campo `vuelta` y nada más,
-y acaba en la columna G:
-
-- `21:30` / `23:30` — la hora elegida, tal cual está escrita en `salidas`.
-- `No` — no coge el autobús (la constante `SIN_VUELTA`).
+- `Palencia`, `Venta de Baños`… — la parada en la que lo coge o le deja.
+- `No` — no hace ese trayecto (la constante `SIN_TRAMO`). Con `No` en las dos,
+  no coge el autobús.
 - Celda vacía — todavía no ha contestado, o no viene.
 
-El backend fuerza formato de texto en esa columna antes de escribir: si no,
-Sheets se queda `21:30` como una hora y deja de coincidir con los botones.
+Antes esas celdas llevaban la hora (`21:30`). Una hora cuenta ahora como celda
+vacía: a quien contestó entonces se le vuelve a preguntar.
 
-Al cambiar las horas de `salidas` cambian los botones, pero **no** lo ya
-guardado en la hoja: esas respuestas siguen con la hora antigua y hay que
-repasarlas a mano.
+## Postboda
+
+`seccionPostboda()` (`js/postboda.js`) pregunta quién se queda a la postboda, la
+comida del día siguiente (no es la fiesta de Aguilar, que es esa noche), y guarda
+`SI`, `NO` o `NO SE` en la columna `postboda`. El backend la busca por su cabecera
+y la crea detrás de la última la primera vez que alguien contesta.
+
+Con `NO SE` el formulario no se cierra: el invitado puede volver a entrar y
+cambiarlo, hasta que diga sí o no.
 
 ## Fotos
 

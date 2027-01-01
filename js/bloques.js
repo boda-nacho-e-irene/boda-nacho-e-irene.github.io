@@ -8,15 +8,15 @@
    `alto` es el tope de `max-height` del cuerpo (ver la hoja de estilos). Va
    holgado a propósito: quedarse corto recorta el contenido, y pasarse solo
    cuesta que el primer tramo de la animación no se vea, que es lo que tapa el
-   desvanecido. En móvil estrecho estos bloques crecen bastante —los dos
-   trayectos se apilan, y la playlist suma tres canciones y seis resultados—,
-   así que conviene medirlos antes de bajar ninguno.
+   desvanecido. En móvil estrecho estos bloques crecen bastante —la
+   playlist suma tres canciones y seis resultados—, así que conviene medirlos antes de bajar ninguno.
    `resumen` devuelve lo que se lee plegado, o cadena vacía si todavía no hay
    nada guardado, y es también lo que decide si el bloque se pliega. */
 var BLOQUES = [
   { id: 'confirmar',  alto: '44rem', resumen: resumenConfirmar },
   { id: 'alergias',   alto: '44rem', resumen: resumenAlergias },
-  { id: 'transporte', alto: '90rem', resumen: resumenTransporte },
+  { id: 'postboda',   alto: '44rem', resumen: resumenPostboda },
+  { id: 'transporte', alto: '60rem', resumen: resumenTransporte },
   { id: 'playlist',   alto: '90rem', resumen: resumenPlaylist }
 ];
 
@@ -99,7 +99,7 @@ function repasarCierre() {
   deConfirmar.hidden = !cerrado && elegido !== false;
   deConfirmar.textContent = cerrado ? t('cierre_hecho') : t('cierre_aviso_no');
   deDetalles.hidden = false;
-  deDetalles.textContent = cerrado ? t('cierre_hecho') : t('cierre_aviso');
+  deDetalles.textContent = cerrado ? t('cierre_hecho') : t('cierre_aviso_todo');
 }
 
 /* Lo que se cuenta cuando un envío no ha salido. */
@@ -133,22 +133,16 @@ function resumenAlergias() {
   return guardado.alergenos ? (alergenosTexto() || SIN_ALERGIAS) : '';
 }
 
-/* Sale solo cuando están guardadas todas las elecciones: ida y vuelta. */
-function resumenTransporte() {
-  var tramos = tramosPedidos();
-  var partes = [];
-  for (var i = 0; i < tramos.length; i++) {
-    if (!guardado[tramos[i]]) return '';
-    partes.push(textoTramo(tramos[i], tramos[i] === 'ida' ? ida : vuelta));
-  }
-  return partes.join(' · ');
+function resumenPostboda() {
+  return guardado.postboda ? t('resumen_postboda_' + postboda) : '';
 }
 
-function textoTramo(tramo, valor) {
-  if (valor === SIN_TRAMO) {
-    return t(tramo === 'ida' ? 'resumen_sin_ida' : 'resumen_sin_vuelta');
-  }
-  return t(tramo === 'ida' ? 'resumen_ida' : 'resumen_vuelta', { hora: valor });
+/* Sale solo cuando están guardados los dos trayectos. */
+function resumenTransporte() {
+  if (!guardado.ida || !guardado.vuelta) return '';
+  return bus.quiere === 'si'
+    ? t('resumen_bus_' + bus.trayectos, { parada: bus.parada })
+    : t('resumen_bus_no');
 }
 
 /* Este no mira `guardado`: cada canción se guarda al añadirla, así que tenerlas

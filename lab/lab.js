@@ -262,7 +262,7 @@
       familia: '--letra-rotulo', peso: '--peso-rotulo', caja: '--caja-rotulo', escala: '--escala-rotulo' },
 
     { id: 'cifra', n: 'Cifras',
-      pista: 'la cuenta atrás y las horas del autobús',
+      pista: 'la cuenta atrás',
       muestra: '317 · 12:30',
       familia: '--letra-cifra', peso: '--peso-cifra', escala: '--escala-cifra' },
 
@@ -554,8 +554,9 @@
         nombre: 'Familia Fernández de Villaverde',
         asiste: 'SI',
         alergenos: 'Gluten, Marisco',
-        ida: '10:00',
-        vuelta: '23:30',
+        ida: 'Palencia',
+        vuelta: 'Palencia',
+        postboda: 'SI',
         cerrado: true,
         nota: 'Nos hace muchísima ilusión. ¿Podemos llevar a la niña?',
         canciones: [
@@ -591,8 +592,8 @@
        alérgenos y las canciones de la variante de antes se quedan pegados. */
     window.marcados = {};
     window.elegido = null;
-    window.ida = null;
-    window.vuelta = null;
+    window.bus = { quiere: null, parada: null, trayectos: null };
+    window.postboda = null;
     window.canciones = d.canciones || [];
 
     nombreEnSobre(d.nombre);
@@ -645,7 +646,8 @@
         ok: true,
         guardado: escritos,
         cerrado: hecho('asiste') &&
-                 (!viene || (hecho('alergenos') && tramosPedidos().every(hecho)))
+                 (!viene || (hecho('alergenos') && window.postboda !== 'nose' &&
+                  ['postboda', 'ida', 'vuelta'].every(hecho)))
       });
     }), 300);
   }
