@@ -396,6 +396,7 @@ function filasConfiguracionInicial_() {
     ['titulo_dia', 'El gran día'],
     ['dia_fecha', 'Fecha'],
     ['dia_hora', 'Hora'],
+    ['dia_a_las', 'a las {hora}'],
     ['dia_lugar', 'Lugar'],
     ['dia_mapa', 'Ver cómo llegar'],
     ['titulo_confirmar', '¿Nos acompañas?'],

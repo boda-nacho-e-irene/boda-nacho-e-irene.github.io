@@ -38,7 +38,8 @@ function seccionCuenta() {
              marcadorImagen('img/dibujos/calendario.webp') +
              '<div class="cuenta-intro-texto">' +
                '<p class="cuenta-intro">' + escapar(t('cuenta_intro_1')) + '</p>' +
-               '<p class="cuenta-intro cuenta-fecha"><strong>' + escapar(BODA.fecha) + '</strong></p>' +
+               '<p class="cuenta-intro cuenta-fecha"><strong>' + escapar(BODA.fecha) +
+                 (BODA.hora ? ', ' + escapar(t('dia_a_las', { hora: BODA.hora })) : '') + '</strong></p>' +
                '<p class="cuenta-intro">' + escapar(t('cuenta_intro_2')) + '</p>' +
              '</div>' +
            '</div>' +
