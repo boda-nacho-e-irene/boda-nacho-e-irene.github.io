@@ -5,8 +5,7 @@
 var SIN_TRAMO = 'No';
 
 /* Las horas de salida del recorrido, cada una como botón, y al final la X para
-   no coger ese autobús. Los botones de la tabla son la elección: no hay
-   formulario aparte ni botón de enviar. */
+   no coger ese autobús. */
 function horasSalida(salidas, tramo) {
   var html = '';
   for (var i = 0; i < salidas.length; i++) {
@@ -52,24 +51,42 @@ function marcarTramo(tramo, valor) {
   if (tramo === 'ida') { ida = valor; } else { vuelta = valor; }
 }
 
-/* Un clic en una hora (o en la X) es la elección de ese tramo: se marca y se
-   guarda en el momento, sin pasar por ningún botón de enviar. */
+/* Los tramos por los que se pregunta: 'ida' y 'vuelta', los que haya. */
+function tramosPedidos() {
+  var lista = [];
+  for (var i = 0; i < TRANSPORTE.trayectos.length; i++) {
+    lista.push(TRANSPORTE.trayectos[i].id.replace(/^transporte-/, ''));
+  }
+  return lista;
+}
+
+/* Un clic en una hora (o en la X) solo la marca. Se manda con su botón, como el
+   resto: lo enviado puede ser lo último que faltaba y cerrar el formulario, y
+   un toque en la hora que no era no puede dejarlo así sin remedio. */
 function elegirTramo(tramo, valor) {
   marcarTramo(tramo, valor);
+  repasarEnvioTransporte();
+}
 
+/* El botón no se enciende hasta que están elegidos todos los tramos. */
+function repasarEnvioTransporte() {
+  var boton = document.getElementById('enviar-transporte');
+  if (!boton) return;
+  var tramos = tramosPedidos();
+  var faltan = false;
+  for (var i = 0; i < tramos.length; i++) {
+    if (!(tramos[i] === 'ida' ? ida : vuelta)) { faltan = true; }
+  }
+  boton.disabled = faltan;
+}
+
+function enviarTransporte() {
+  var tramos = tramosPedidos();
   var cuerpo = { token: token };
-  cuerpo[tramo] = valor;
-  estadoBloque('transporte', t('guardando'));
-
-  pedir('POST', API, JSON.stringify(cuerpo), function (d) {
-    if (!d || !d.ok || !campoEscrito(d, tramo)) {
-      estadoBloque('transporte', t('error_guardar'), true);
-      return;
-    }
-    guardado[tramo] = true;
-    estadoBloque('transporte', t('transporte_guardado'));
-    montarIndice();
-  });
+  for (var i = 0; i < tramos.length; i++) {
+    cuerpo[tramos[i]] = tramos[i] === 'ida' ? ida : vuelta;
+  }
+  enviarBloque('transporte', cuerpo, tramos, t('transporte_guardado'));
 }
 
 function seccionTransporte() {
@@ -92,6 +109,8 @@ function seccionTransporte() {
            subtituloConIcono(t('titulo_transporte'), '<rect x="5" y="3" width="14" height="14" rx="2"/><path d="M5 11h14M9 17l-2 4M15 17l2 4"/><circle cx="9" cy="13.5" r=".6"/><circle cx="15" cy="13.5" r=".6"/>') +
            bloque('transporte',
              '<div class="trayectos">' + html + '</div>' +
+             '<button type="button" class="enviar" id="enviar-transporte" disabled>' +
+               escapar(t('transporte_guardar')) + '</button>' +
              (nota
                ? '<p class="promesa" style="margin-top:2rem">' + escapar(nota) + '</p>'
                : '')

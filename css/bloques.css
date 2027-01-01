@@ -24,6 +24,10 @@
    plegado y la sección recupera el suelo normal. */
 .seccion:has(.bloque.plegado) { min-height: 0; }
 
+/* El `display` de arriba le gana al atributo: sin esto, lo que aún no se ha
+   enviado sale con una línea vacía y un «Cerrar» que no viene a cuento. */
+.resumen[hidden] { display: none; }
+
 .resumen-texto { font-size: var(--t-ui); text-wrap: pretty; }
 /* La marca de hecho, en el ocre de la casa y no en un verde de semáforo. */
 .resumen-marca { color: var(--ocre); font-weight: 600; }
@@ -37,6 +41,7 @@
   white-space: nowrap;
   transition: border-color .18s, background-color .18s;
 }
+.cambiar[hidden] { display: none; }
 .cambiar:hover { border-color: var(--ocre); background: var(--ocre-suave); }
 
 /* El mismo plegado que usaba «.detalle». El tope de `max-height` va por
@@ -133,3 +138,6 @@ textarea { resize: vertical; min-height: 4.5rem; }
   color: var(--musgo);
 }
 
+
+/* El aviso de que lo enviado no se cambia, y el «ya lo tenemos todo». */
+.cierre { margin-top: var(--e4); }

@@ -112,6 +112,7 @@ function seccionMasDetalles() {
            seccionAlergias() +
            seccionPlaylist() +
            seccionTransporte() +
+           lineaCierre('mas-detalles') +
          '</section>';
 }
 
@@ -147,4 +148,5 @@ function elegir(asiste) {
   ajustarAlcance(asiste);
 
   document.getElementById('enviar-confirmar').disabled = false;
+  repasarCierre();
 }

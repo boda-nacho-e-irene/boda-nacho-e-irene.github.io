@@ -74,8 +74,37 @@ function repasarBloques(abrir) {
         '<span class="solo-voz">' + escapar(t('resumen_marca_voz')) + ': </span>' +
         '<span class="resumen-marca" aria-hidden="true">✓ </span>' + escapar(texto);
     }
-    plegarBloque(b.id, !!texto && b.id !== abrir);
+    /* Cerrado el formulario no queda nada que cambiar: fuera el botón, y plegado
+       aunque estuviera en ello. Las canciones aguantan mientras quede hueco. */
+    var fijo = cerrado && !(b.id === 'playlist' && canciones.length < MAX_CANCIONES);
+    document.getElementById('cambiar-' + b.id).hidden = fijo;
+    plegarBloque(b.id, !!texto && (fijo || b.id !== abrir));
   }
+  repasarCierre();
+}
+
+/* La línea que avisa de que lo enviado no se podrá cambiar y, una vez cerrado,
+   dice que ya está todo. Va una en «Confirmar» y otra en «Más detalles»: la de
+   «Confirmar», abierto el formulario, solo sale para quien no puede venir, que
+   es el único que lo cierra desde ahí. */
+function lineaCierre(id) {
+  return '<p class="promesa cierre" id="cierre-' + id + '" hidden></p>';
+}
+
+function repasarCierre() {
+  var deConfirmar = document.getElementById('cierre-confirmar');
+  var deDetalles = document.getElementById('cierre-mas-detalles');
+  if (!deConfirmar || !deDetalles) return;
+
+  deConfirmar.hidden = !cerrado && elegido !== false;
+  deConfirmar.textContent = cerrado ? t('cierre_hecho') : t('cierre_aviso_no');
+  deDetalles.hidden = false;
+  deDetalles.textContent = cerrado ? t('cierre_hecho') : t('cierre_aviso');
+}
+
+/* Lo que se cuenta cuando un envío no ha salido. */
+function textoError(d, porDefecto) {
+  return d && d.error === 'cerrado' ? t('error_cerrado') : porDefecto;
 }
 
 /* Los botones de las líneas de resumen. Abren el bloque para reenviar, y lo
@@ -104,10 +133,15 @@ function resumenAlergias() {
   return guardado.alergenos ? (alergenosTexto() || SIN_ALERGIAS) : '';
 }
 
-/* Sale solo cuando ya están guardadas las dos elecciones: ida y vuelta. */
+/* Sale solo cuando están guardadas todas las elecciones: ida y vuelta. */
 function resumenTransporte() {
-  if (!guardado.ida || !guardado.vuelta) return '';
-  return textoTramo('ida', ida) + ' · ' + textoTramo('vuelta', vuelta);
+  var tramos = tramosPedidos();
+  var partes = [];
+  for (var i = 0; i < tramos.length; i++) {
+    if (!guardado[tramos[i]]) return '';
+    partes.push(textoTramo(tramos[i], tramos[i] === 'ida' ? ida : vuelta));
+  }
+  return partes.join(' · ');
 }
 
 function textoTramo(tramo, valor) {
@@ -138,7 +172,7 @@ function estadoBloque(id, texto, mal) {
 /* Lo que es igual en los tres envíos: bloquear el botón, contar lo que pasa y,
    si sale bien, dar el campo por guardado, plegar el bloque y repasar el índice
    —que es donde se ve la lista de recados—. */
-function enviarBloque(id, cuerpo, campo, bien) {
+function enviarBloque(id, cuerpo, campos, bien) {
   var boton = document.getElementById('enviar-' + id);
   boton.disabled = true;
   estadoBloque(id, t('guardando'));
@@ -146,7 +180,7 @@ function enviarBloque(id, cuerpo, campo, bien) {
   pedir('POST', API, JSON.stringify(cuerpo), function (d) {
     boton.disabled = false;
     if (!d || !d.ok) {
-      estadoBloque(id, t('error_guardar'), true);
+      estadoBloque(id, textoError(d, t('error_guardar')), true);
       return;
     }
 
@@ -156,12 +190,16 @@ function enviarBloque(id, cuerpo, campo, bien) {
        formulario vaciaba los demás y dejaba `asiste` en NO. Solo el nuevo dice
        qué ha escrito, y si no lo dice más vale avisar que dar por guardado algo
        que se ha llevado por delante lo de al lado. */
-    if (!campoEscrito(d, campo)) {
-      estadoBloque(id, t('error_servidor'), true);
-      return;
+    for (var i = 0; i < campos.length; i++) {
+      if (!campoEscrito(d, campos[i])) {
+        estadoBloque(id, t('error_servidor'), true);
+        return;
+      }
     }
 
-    guardado[campo] = true;
+    for (var j = 0; j < campos.length; j++) { guardado[campos[j]] = true; }
+    cerrado = !!d.cerrado;
+    if (cerrado) { pintarMisCanciones(); }
     estadoBloque(id, bien);
     repasarBloques();
     montarIndice();
@@ -184,14 +222,14 @@ function enviarConfirmacion() {
     token: token,
     asiste: elegido,
     nota: document.getElementById('nota').value
-  }, 'asiste', elegido ? t('confirmar_guardado_si') : t('confirmar_guardado_no'));
+  }, ['asiste'], elegido ? t('confirmar_guardado_si') : t('confirmar_guardado_no'));
 }
 
 function enviarAlergias() {
   var texto = alergenosTexto();
   if (!texto) return;
   enviarBloque('alergias', { token: token, alergenos: texto },
-               'alergenos', t('alergias_guardado'));
+               ['alergenos'], t('alergias_guardado'));
 }
 
 /* El botón de alergias no se enciende hasta que haya algo que mandar: la celda
