@@ -248,10 +248,7 @@ main { margin: 0 auto; }
 /* Una sección **no** lleva `scroll-margin-top`, y es a propósito: mide una
    pantalla, así que al saltar a ella tiene que quedar clavada en la pantalla.
    Cualquier margen la baja —los 4.5rem de antes la dejaban 72 px más abajo— y
-   entonces se ve el final de la anterior arriba y el contenido descentrado.
-
-   Un trayecto sí: es un ancla de dentro de una sección, no una pantalla. */
-.trayecto { scroll-margin-top: 4.5rem; }
+   entonces se ve el final de la anterior arriba y el contenido descentrado. */
 
 /* Cada sección es una pantalla, y las que necesitan más piden más: basta con
    subirle `--pantallas` desde su propia hoja (`#playlist { --pantallas: 2 }`).

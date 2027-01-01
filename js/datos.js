@@ -42,35 +42,9 @@ var BODA = {
              '34492 Santa María de Mave, Palencia, España'
 };
 
-/* El autobús: los dos trayectos, con sus horas de salida y sus paradas en
-   orden. El `id` de cada trayecto sirve para enlazarlo directo
-   (…/?i=TOKEN#transporte-ida).
-
-   `salidas` admite varias horas (la vuelta hace el mismo camino dos veces) y
-   cada parada lleva un `detalle` opcional con el punto exacto de recogida.
-   Si `trayectos` se queda vacío, la sección no se pinta.
-
-   Cada trayecto se elige en su propia tabla: sus horas son botones, y una X
-   para no coger ese autobús. Ida y vuelta se guardan por separado. */
-var TRANSPORTE = {
-  trayectos: [
-    { id: 'transporte-ida', titulo: 'Ida',
-      salidas: ['10:00'],
-      paradas: [
-        { lugar: 'Venta de Baños', detalle: 'Ayuntamiento' },
-        { lugar: 'Palencia',       detalle: 'San Lázaro' },
-        { lugar: 'Mave' }
-      ] },
-
-    { id: 'transporte-vuelta', titulo: 'Vuelta',
-      salidas: ['21:30', '23:30'],
-      paradas: [
-        { lugar: 'Mave' },
-        { lugar: 'Palencia',       detalle: 'San Lázaro' },
-        { lugar: 'Venta de Baños', detalle: 'Ayuntamiento' }
-      ] }
-  ]
-};
+/* Las paradas del autobús, las mismas a la ida y a la vuelta. Lo que pone aquí
+   es lo que se guarda en la hoja: cambiar un nombre no cambia lo ya enviado. */
+var PARADAS_BUS = ['Venta de Baños', 'Palencia', 'Villalba de Duero'];
 
 /* Las secciones: el orden manda. Una entrada cuyo `id` no exista en la página
    se descarta sola, y eso son las que aún no tienen contenido (las tres
@@ -274,21 +248,36 @@ var TEXTOS = {
   resumen_playlist: '{n} canciones propuestas',
 
   titulo_transporte: 'Transporte',
-  transporte_nota: 'Al confirmar tu asistencia nos dices en cuál de los dos autobuses de vuelta te guardamos sitio.',
-  transporte_salida: 'Salida',
-  transporte_salidas: 'Salidas',
-  transporte_vuelta: 'Autobús de vuelta',
-  transporte_vuelta_ayuda: 'Sale del convento hacia Palencia y Venta de Baños. Dinos con cuál contamos.',
-  transporte_sin_vuelta: 'No lo necesito',
+  bus_intro: 'Queremos facilitaros el transporte hasta el sitio a todos los que lo necesitéis. Tened en cuenta que después del evento continuaremos la fiesta en Aguilar y nos encantaría que nos acompañéis.',
+  bus_pregunta: '¿Contamos contigo para el bus?',
+  bus_parada: '¿Dónde lo coges o te deja?',
+  bus_trayectos: '¿Qué trayectos?',
+  bus_ida: 'Ida',
+  bus_vuelta: 'Vuelta',
+  bus_ambas: 'Ambas',
+  bus_guardado_no: 'Guardado. No contamos contigo para el bus.',
+  opcion_si: 'Sí',
+  opcion_no: 'No',
   transporte_guardar: 'Guardar mi autobús',
   transporte_guardado: 'Guardado. Te guardamos sitio.',
-  resumen_vuelta: 'Vuelta a las {hora}',
-  resumen_sin_vuelta: 'Sin autobús de vuelta',
-  resumen_ida: 'Ida a las {hora}',
-  resumen_sin_ida: 'Sin autobús de ida',
-  transporte_no_viaje: 'No cojo este autobús',
+  resumen_bus_ida: 'Ida desde {parada}',
+  resumen_bus_vuelta: 'Vuelta a {parada}',
+  resumen_bus_ambas: 'Ida y vuelta, {parada}',
+  resumen_bus_no: 'Sin autobús',
+
+  titulo_postboda: 'Postboda',
+  postboda_intro: 'Después del evento seguimos la fiesta en Aguilar. Cuéntanos si te quedas, para saber cuántos seremos.',
+  postboda_pregunta: '¿Te quedas a la postboda?',
+  postboda_si: 'Sí, me quedo',
+  postboda_no: 'No me quedo',
+  postboda_enviar: 'Guardar mi respuesta',
+  postboda_guardado_si: 'Guardado. ¡La fiesta sigue!',
+  postboda_guardado_no: 'Guardado. Gracias por avisarnos.',
+  resumen_postboda_si: 'Te quedas',
+  resumen_postboda_no: 'No te quedas',
+
   cierre_aviso_no: 'Una vez enviado, ya no podrás cambiarlo desde aquí.',
-  cierre_aviso: 'Cuando nos hayas enviado la asistencia, las alergias y el autobús, ya no podrás cambiarlos desde aquí.',
+  cierre_aviso_todo: 'Cuando nos hayas enviado la asistencia, las alergias, la postboda y el autobús, ya no podrás cambiarlos desde aquí.',
   cierre_hecho: 'Ya lo tenemos todo. Si necesitas cambiar algo, avísanos directamente.',
   error_cerrado: 'Ya nos habías enviado el formulario completo, así que no hemos cambiado nada. Si necesitas corregir algo, avísanos.',
   titulo_mas_detalles: 'Unos detalles más',
@@ -314,14 +303,14 @@ var token = (function () {
 
 var elegido = null;          // true | false | null
 var marcados = {};           // alérgenos seleccionados
-var ida = null;              // hora del autobús de ida, SIN_TRAMO, o null
-var vuelta = null;           // hora del autobús de vuelta, SIN_TRAMO, o null
+var bus = { quiere: null, parada: null, trayectos: null };  // ver js/transporte.js
+var postboda = null;         // 'si' | 'no' | null
 
 /* Lo que ya está en la hoja, campo a campo. Es lo que da un formulario por
    hecho —y por tanto lo que se pliega—, y no lo que haya en los campos: un chip
    marcado sin enviar no cuenta. Se llena al cargar con lo que devuelve el
    backend y en cada envío que sale bien. */
-var guardado = { asiste: false, alergenos: false, ida: false, vuelta: false };
+var guardado = { asiste: false, alergenos: false, ida: false, vuelta: false, postboda: false };
 
 /* true cuando ya nos lo ha enviado todo y no admite más cambios. Lo decide el
    backend (formularioCerrado_() en clasp/Código.js), que es quien los rechaza. */

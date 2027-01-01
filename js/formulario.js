@@ -103,7 +103,7 @@ function alergenosTexto() {
    esperar a nada más. Antes vivían plegados dentro de *Confirmar* porque
    compartían con ella el botón de enviar. El grupo de chips lleva su etiqueta a
    mano: el <legend> que la daba es ahora el título de la sección. */
-/* Alergias, sugerencias de música y transporte van juntas en una sola sección,
+/* Alergias, sugerencias de música, postboda y transporte van juntas en una sola sección,
    detrás de «Confirmar». Cada una es un bloque dentro de ella, sin título propio. */
 function seccionMasDetalles() {
   return '<section class="seccion" id="mas-detalles">' +
@@ -111,6 +111,7 @@ function seccionMasDetalles() {
            '<p class="mas-intro">' + escapar(t('mas_detalles_intro')) + '</p>' +
            seccionAlergias() +
            seccionPlaylist() +
+           seccionPostboda() +
            seccionTransporte() +
            lineaCierre('mas-detalles') +
          '</section>';

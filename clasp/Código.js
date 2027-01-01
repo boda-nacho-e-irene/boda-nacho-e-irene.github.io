@@ -8,8 +8,9 @@ const HOJA_CONFIG = 'Configuracion';
  *
  * Pestaña "Invitados", cabeceras en la fila 1:
  *   A: token   B: nombre   C: asiste   D: fecha_respuesta   E: alergenos   F: nota
- *   G: vuelta  (hora del autobús de vuelta, o "No")
- *   H: ida     (hora del autobús de ida, o "No")
+ *   G: vuelta  (parada en la que le deja el autobús de vuelta, o "No")
+ *   H: ida     (parada en la que coge el autobús de ida, o "No")
+ *   postboda   (SI o NO; se crea sola al final, ver colPostboda_)
  *
  * Pestaña "Canciones" (se crea sola con la primera sugerencia):
  *   A: id   B: fecha   C: token   D: nombre   E: cancion
@@ -27,7 +28,7 @@ const COL = { token: 1, nombre: 2, asiste: 3, fecha: 4, alergenos: 5, nota: 6, v
 
 /* Cada sección de la invitación guarda lo suyo por separado, así que el cuerpo
    del POST trae solo sus campos: la confirmación manda `asiste` y `nota`, las
-   alergias `alergenos`, el transporte `vuelta`. La tabla dice a qué columna va
+   alergias `alergenos`, el transporte `ida` y `vuelta`. La tabla dice a qué columna va
    cada uno y cómo se normaliza; lo que no venga en el cuerpo no se toca, que es
    lo que permite guardar un formulario sin borrar los otros. */
 const CAMPOS = {
@@ -35,7 +36,8 @@ const CAMPOS = {
   alergenos: { col: COL.alergenos, valor: function (v) { return String(v || '').slice(0, 500); } },
   nota:      { col: COL.nota,      valor: function (v) { return String(v || '').slice(0, 1000); } },
   vuelta:    { col: COL.vuelta,    valor: function (v) { return String(v || '').slice(0, 20); } },
-  ida:       { col: COL.ida,       valor: function (v) { return String(v || '').slice(0, 20); } }
+  ida:       { col: COL.ida,       valor: function (v) { return String(v || '').slice(0, 20); } },
+  postboda:  { col: null,          valor: function (v) { return v === true ? 'SI' : 'NO'; } }
 };
 
 const COL_C = { id: 1, fecha: 2, token: 3, nombre: 4,
@@ -94,16 +96,50 @@ function buscarFila_(token) {
   return null;
 }
 
-/**
- * La hora de vuelta se guarda como texto ("21:30"). Si alguien la ha escrito a
- * mano en la hoja, Sheets puede habérsela quedado como hora; la devolvemos
- * siempre con la misma pinta que los botones de la invitación.
+/*
+ * La columna de la postboda se busca por su cabecera. Si no está, con `crear` se
+ * añade detrás de la última —así no pisa nada que hayamos apuntado a mano a la
+ * derecha— y sin él devuelve 0. Crear, solo desde doPost, que tiene el turno:
+ * dos visitas a la vez la crearían dos veces.
  */
-function vueltaTexto_(v) {
-  if (v instanceof Date) {
-    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'HH:mm');
+function colPostboda_(h, crear) {
+  const ultima = h.getLastColumn();
+  const cabeceras = h.getRange(1, 1, 1, ultima).getValues()[0];
+  for (let i = 0; i < cabeceras.length; i++) {
+    if (String(cabeceras[i]).trim().toLowerCase() === 'postboda') return i + 1;
   }
-  return String(v || '').trim();
+  if (!crear) return 0;
+  h.insertColumnAfter(ultima);
+  h.getRange(1, ultima + 1).setValue('postboda');
+  return ultima + 1;
+}
+
+/*
+ * La parada guardada en `ida` o `vuelta`. Antes esas celdas llevaban la hora del
+ * autobús ("21:30"): eso ya no contesta a lo que se pregunta, así que cuenta
+ * como vacía y al invitado se le vuelve a preguntar.
+ */
+function paradaTexto_(v) {
+  if (v instanceof Date) return '';
+  const s = String(v || '').trim();
+  return /^\d{1,2}:\d{2}$/.test(s) ? '' : s;
+}
+
+/* Lo que ha contestado un invitado, tal como está en su fila. */
+function respuestas_(fila) {
+  const h = hoja_();
+  const colPostboda = colPostboda_(h);
+  const f = h.getRange(fila, 1, 1, Math.max(COL.ida, colPostboda)).getValues()[0];
+  const texto = function (col) { return col ? String(f[col - 1]).trim() : ''; };
+  return {
+    nombre:    f[COL.nombre - 1],
+    asiste:    f[COL.asiste - 1] || null,
+    alergenos: texto(COL.alergenos),
+    nota:      f[COL.nota - 1] || '',
+    ida:       paradaTexto_(f[COL.ida - 1]),
+    vuelta:    paradaTexto_(f[COL.vuelta - 1]),
+    postboda:  texto(colPostboda).toUpperCase()
+  };
 }
 
 /**
@@ -151,36 +187,24 @@ function cancionesFuera_(lista) {
   });
 }
 
-/* Los autobuses por los que se pregunta, 'ida' y 'vuelta', según la hoja de
-   configuración. Si no dice nada, los dos, como en js/datos.js. */
-function tramosPedidos_(config) {
-  const lista = (config.transporte || [])
-    .map(function (t) { return t.id.replace(/^transporte-/, ''); })
-    .filter(function (t) { return t === 'ida' || t === 'vuelta'; });
-  return lista.length ? lista : ['ida', 'vuelta'];
-}
-
 /*
  * ¿Ha enviado ya el formulario por completo? Con eso queda cerrado y no admite
  * más cambios desde la invitación:
  *   - si no viene, basta con que lo haya dicho;
- *   - si viene, tienen que estar las alergias y los autobuses. Las canciones son
- *     opcionales y no cuentan.
+ *   - si viene, tienen que estar las alergias, la postboda y los dos trayectos del
+ *     autobús. Las canciones son opcionales y no cuentan.
  *
  * Sale de las celdas y no de una marca aparte a propósito: para reabrirle el
  * formulario a alguien basta con vaciar en la hoja la celda que haya que
  * cambiar.
  */
-function formularioCerrado_(fila, config) {
-  const f = hoja_().getRange(fila, 1, 1, COL.ida).getValues()[0];
-  const hay = function (campo) { return String(f[COL[campo] - 1]).trim() !== ''; };
-
-  const asiste = String(f[COL.asiste - 1]).trim().toUpperCase();
+function formularioCerrado_(r) {
+  const asiste = String(r.asiste || '').trim().toUpperCase();
   if (asiste === 'NO') return true;
-  return asiste === 'SI' && hay('alergenos') && tramosPedidos_(config).every(hay);
+  return asiste === 'SI' && !!(r.alergenos && r.postboda && r.ida && r.vuelta);
 }
 
-/** GET ?token=XXXX -> { ok, nombre, asiste, alergenos, nota, ida, vuelta, cerrado, canciones, config } */
+/** GET ?token=XXXX -> { ok, nombre, asiste, alergenos, nota, ida, vuelta, postboda, cerrado, canciones, config } */
 function doGet(e) {
   const token = String((e.parameter && e.parameter.token) || '').trim();
   if (!token) return json_({ ok: false, error: 'sin_token' });
@@ -188,20 +212,19 @@ function doGet(e) {
   const fila = buscarFila_(token);
   if (!fila) return json_({ ok: false, error: 'no_encontrado' });
 
-  const config = configuracionSegura_();
-  const f = hoja_().getRange(fila, COL.nombre, 1, 7).getValues()[0];
-  // f = [nombre, asiste, fecha, alergenos, nota, vuelta, ida]
+  const r = respuestas_(fila);
   return json_({
     ok: true,
-    nombre: f[0],
-    asiste: f[1] || null,
-    alergenos: f[3] || '',
-    nota: f[4] || '',
-    ida: vueltaTexto_(f[6]),
-    vuelta: vueltaTexto_(f[5]),
-    cerrado: formularioCerrado_(fila, config),
+    nombre: r.nombre,
+    asiste: r.asiste,
+    alergenos: r.alergenos,
+    nota: r.nota,
+    ida: r.ida,
+    vuelta: r.vuelta,
+    postboda: r.postboda,
+    cerrado: formularioCerrado_(r),
     canciones: cancionesFuera_(cancionesDe_(token)),
-    config: config
+    config: configuracionSegura_()
   });
 }
 
@@ -301,17 +324,6 @@ function leerConfiguracion_() {
 
   const ajustes = paresDe_(b.AJUSTES);
 
-  const paradas = {};
-  (b.PARADAS || []).forEach(function (f) {
-    const t = celda_(f.trayecto);
-    if (!t) return;
-    (paradas[t] = paradas[t] || []).push({
-      orden: Number(f.orden) || 0,
-      lugar: celda_(f.lugar),
-      detalle: celda_(f.detalle)
-    });
-  });
-
   return {
     boda: boda,
     textos: paresDe_(b.TEXTOS),
@@ -333,20 +345,7 @@ function leerConfiguracion_() {
           pie: celda_(f.pie)
         };
       })
-      .filter(function (f) { return f.src; }),
-    transporte: (b.TRANSPORTE || [])
-      .map(function (f) {
-        const id = celda_(f.id);
-        const ps = (paradas[id] || []).sort(function (x, y) { return x.orden - y.orden; });
-        return {
-          id: id,
-          titulo: celda_(f.titulo),
-          salidas: celda_(f.salidas).split(',').map(function (s) { return s.trim(); }).filter(Boolean),
-          elegible: celda_(f.elegible).toUpperCase() === 'SI',
-          paradas: ps.map(function (p) { return { lugar: p.lugar, detalle: p.detalle }; })
-        };
-      })
-      .filter(function (t) { return t.id; })
+      .filter(function (f) { return f.src; })
   };
 }
 
@@ -488,18 +487,17 @@ function filasConfiguracionInicial_() {
     ['resumen_playlist_uno', '1 canción propuesta'],
     ['resumen_playlist', '{n} canciones propuestas'],
     ['titulo_transporte', 'Transporte'],
-    ['transporte_nota', 'Al confirmar tu asistencia nos dices en cuál de los dos autobuses de vuelta te guardamos sitio.'],
-    ['transporte_salida', 'Salida'],
-    ['transporte_salidas', 'Salidas'],
-    ['transporte_vuelta', 'Autobús de vuelta'],
-    ['transporte_vuelta_ayuda', 'Sale del convento hacia Palencia y Venta de Baños. Dinos con cuál contamos.'],
-    ['transporte_sin_vuelta', 'No lo necesito'],
+    ['bus_intro', 'Queremos facilitaros el transporte hasta el sitio a todos los que lo necesitéis. Tened en cuenta que después del evento continuaremos la fiesta en Aguilar y nos encantaría que nos acompañéis.'],
+    ['bus_pregunta', '¿Contamos contigo para el bus?'],
+    ['bus_parada', '¿Dónde lo coges o te deja?'],
+    ['bus_trayectos', '¿Qué trayectos?'],
     ['transporte_guardar', 'Guardar mi autobús'],
     ['transporte_guardado', 'Guardado. Te guardamos sitio.'],
-    ['resumen_vuelta', 'Vuelta a las {hora}'],
-    ['resumen_sin_vuelta', 'Sin autobús de vuelta'],
+    ['titulo_postboda', 'Postboda'],
+    ['postboda_intro', 'Después del evento seguimos la fiesta en Aguilar. Cuéntanos si te quedas, para saber cuántos seremos.'],
+    ['postboda_pregunta', '¿Te quedas a la postboda?'],
     ['cierre_aviso_no', 'Una vez enviado, ya no podrás cambiarlo desde aquí.'],
-    ['cierre_aviso', 'Cuando nos hayas enviado la asistencia, las alergias y el autobús, ya no podrás cambiarlos desde aquí.'],
+    ['cierre_aviso_todo', 'Cuando nos hayas enviado la asistencia, las alergias, la postboda y el autobús, ya no podrás cambiarlos desde aquí.'],
     ['cierre_hecho', 'Ya lo tenemos todo. Si necesitas cambiar algo, avísanos directamente.'],
     ['error_cerrado', 'Ya nos habías enviado el formulario completo, así que no hemos cambiado nada. Si necesitas corregir algo, avísanos.'],
     ['indice_hecho', 'Hecho'],
@@ -551,22 +549,6 @@ function filasConfiguracionInicial_() {
     ['src', 'ancho', 'alto', 'alt', 'pie'],
     ['img/claustro-mave.webp', '1200', '800', 'El claustro del convento de Mave', ''],
     ['img/claustro-mave2.webp', '1200', '800', 'El claustro del convento de Mave 2', ''],
-    [],
-
-    ['[TRANSPORTE]'],
-    ['id', 'titulo', 'salidas', 'elegible'],
-    ['transporte-ida', 'Ida', '10:00', 'NO'],
-    ['transporte-vuelta', 'Vuelta', '21:30, 23:30', 'SI'],
-    [],
-
-    ['[PARADAS]'],
-    ['trayecto', 'orden', 'lugar', 'detalle'],
-    ['transporte-ida', '1', 'Venta de Baños', 'Ayuntamiento'],
-    ['transporte-ida', '2', 'Palencia', 'San Lázaro'],
-    ['transporte-ida', '3', 'Convento de Mave', ''],
-    ['transporte-vuelta', '1', 'Convento de Mave', ''],
-    ['transporte-vuelta', '2', 'Palencia', 'San Lázaro'],
-    ['transporte-vuelta', '3', 'Venta de Baños', 'Ayuntamiento']
   ];
   return bloques;
 }
@@ -575,7 +557,7 @@ function filasConfiguracionInicial_() {
  * Guarda los campos de CAMPOS que traiga el cuerpo, celda a celda, y deja el
  * resto de la fila como estaba. Es lo que hace que los formularios de la
  * invitación sean independientes: antes se escribía C a G de una vez y guardar
- * solo la hora del autobús borraba los alérgenos.
+ * solo el autobús borraba los alérgenos.
  *
  * Con el formulario ya enviado por completo no escribe nada (ver
  * formularioCerrado_). Se mira aquí y no solo en el navegador porque el mismo
@@ -584,8 +566,7 @@ function filasConfiguracionInicial_() {
  * Devuelve el objeto de respuesta, sin serializar.
  */
 function guardarRespuesta_(datos, fila) {
-  const config = configuracionSegura_();
-  if (formularioCerrado_(fila, config)) return { ok: false, error: 'cerrado' };
+  if (formularioCerrado_(respuestas_(fila))) return { ok: false, error: 'cerrado' };
 
   const h = hoja_();
   const escritos = [];
@@ -594,11 +575,8 @@ function guardarRespuesta_(datos, fila) {
     if (!Object.prototype.hasOwnProperty.call(datos, nombre)) return;
     const campo = CAMPOS[nombre];
 
-    // Texto plano en la columna de la vuelta: si no, Sheets se queda "21:30"
-    // como una hora y deja de coincidir con los botones de la invitación.
-    if (campo.col === COL.vuelta || campo.col === COL.ida) { h.getRange(fila, campo.col).setNumberFormat('@'); }
-
-    h.getRange(fila, campo.col).setValue(campo.valor(datos[nombre]));
+    const col = campo.col || colPostboda_(h, true);
+    h.getRange(fila, col).setValue(campo.valor(datos[nombre]));
     escritos.push(nombre);
   });
 
@@ -606,7 +584,7 @@ function guardarRespuesta_(datos, fila) {
   if (!escritos.length) return { ok: false, error: 'sin_campos' };
 
   h.getRange(fila, COL.fecha).setValue(new Date());
-  return { ok: true, guardado: escritos, cerrado: formularioCerrado_(fila, config) };
+  return { ok: true, guardado: escritos, cerrado: formularioCerrado_(respuestas_(fila)) };
 }
 
 /*
@@ -654,7 +632,7 @@ function guardarCancion_(datos, token, fila) {
   let quitada = null;
 
   const llena = suyas.length >= maxCanciones_();
-  if (llena && formularioCerrado_(fila, configuracionSegura_())) {
+  if (llena && formularioCerrado_(respuestas_(fila))) {
     return { ok: false, error: 'cerrado' };
   }
 
@@ -677,7 +655,7 @@ function guardarCancion_(datos, token, fila) {
 /* Quita una canción por su id. El token tiene que coincidir: nadie borra las
    de otro. */
 function quitarCancion_(datos, token, fila) {
-  if (formularioCerrado_(fila, configuracionSegura_())) return { ok: false, error: 'cerrado' };
+  if (formularioCerrado_(respuestas_(fila))) return { ok: false, error: 'cerrado' };
 
   const id = String(datos.id || '').trim();
   if (!id) return { ok: false, error: 'sin_id' };
@@ -700,7 +678,8 @@ function quitarCancion_(datos, token, fila) {
  * manda solo sus campos y los demás se quedan como estaban:
  *   { "token": "XXXX", "asiste": true, "nota": "…" }      ← Confirmar
  *   { "token": "XXXX", "alergenos": "Gluten, Marisco" }   ← Alergias
- *   { "token": "XXXX", "ida": "10:00", "vuelta": "21:30" } ← Transporte
+ *   { "token": "XXXX", "postboda": true }                 ← Postboda
+ *   { "token": "XXXX", "ida": "Palencia", "vuelta": "No" } ← Transporte
  *
  * Enviado todo, contesta { ok: false, error: 'cerrado' } y no escribe nada.
  *
