@@ -12,7 +12,7 @@
 /* Entre los dos no hay papel: donde se tocan, cada uno se deshace en la
    bruma azul (el tono medio de la acuarela con su velo, ver base.css), así
    que la junta es una niebla del mismo color y no un corte. Van en
-   cualquier orden porque el índice baja al final lo que ya está rellenado. */
+   cualquier orden porque lo que ya está rellenado baja al final. */
 #confirmar + #mas-detalles,
 #mas-detalles + #confirmar { --borde-arriba: var(--bruma); }
 #confirmar:has(+ #mas-detalles:not([hidden])),

@@ -131,12 +131,6 @@
 
 body.sobre-visible { overflow: hidden; }
 
-/* El botón del índice no está en la carta del sobre, así que entra solo y
-   despacio cuando el sobre ya se ha ido, en vez de aparecer de golpe con el
-   fundido. */
-.nav-boton { transition: opacity .8s ease .2s; }
-body.sobre-visible .nav-boton { opacity: 0; pointer-events: none; transition: none; }
-
 .filtros-ocultos { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 .sobre {

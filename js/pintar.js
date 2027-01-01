@@ -81,8 +81,8 @@ function pintar(d) {
     '<div id="contenido">' +
 
       /* La primera pantalla, la que se ve al apartarse el sobre: la acuarela
-         del convento con los nombres, la fecha y el sitio encima, y el enlace
-         a lo único que les pedimos. Aquí va el <h1> de la página; lo personal
+         del convento con los nombres, la fecha y el sitio encima, y la
+         flecha de seguir bajando. Aquí va el <h1> de la página; lo personal
          viene detrás. Sin emblema: la acuarela ya es el adorno, y el arco
          grande se queda para la portada, que es la sección siguiente. */
       '<section class="seccion" id="presentacion">' +
@@ -91,7 +91,6 @@ function pintar(d) {
         '<p class="presenta-fecha">' + escapar(BODA.fecha) + '</p>' +
         '<p class="presenta-lugar">' + escapar(BODA.lugar) + '</p>' +
         '<p class="presenta-pie">' +
-          '<a class="presenta-enlace" href="#confirmar">' + escapar(t('presenta_enlace')) + '</a>' +
           '<span class="presenta-flecha" aria-hidden="true"></span>' +
         '</p>' +
       '</section>' +
@@ -129,7 +128,7 @@ function pintar(d) {
       '<section class="seccion" id="el-dia">' +
         /* La junta con la cuenta atrás: una franja de papel con la floritura
            ocre. Va dentro de esta sección y no suelta entre las dos porque el
-           índice reordena las secciones y la dejaría colgando. Sin cuenta
+           ordenarSecciones() las mueve y la dejaría colgando. Sin cuenta
            atrás no hay junta que marcar. */
         (hayCuenta() ? '<div class="junta-floritura" aria-hidden="true">' +
           '<img src="img/separadores/floritura-horizontal-ocre.webp" width="1200" height="298" alt="">' +
@@ -180,9 +179,6 @@ function pintar(d) {
       /* Pie vacío al final: su alto es el de los botones de saltar, así lo último
          de la página no queda debajo de ellos. */
       '<footer class="pie-pagina" aria-hidden="true"></footer>' +
-
-      /* Las de EN_OBRAS no se pintan: hasta que tengan contenido viven solo en
-         el índice, como botones apagados. */
 
     '</div>'
   );

@@ -10,7 +10,7 @@ var sinMovimiento = !!(window.matchMedia &&
    vale: la invitación se pinta tarde —cuando contesta el backend—, así que ese
    regreso llega con el sobre ya delante y tapándolo, y al apartarse el sobre
    la invitación aparecía empezada por la mitad en vez de por la presentación.
-   Le quitamos el encargo; quien quiera volver a su sitio tiene el índice. */
+   Le quitamos el encargo. */
 if (window.history && 'scrollRestoration' in window.history) {
   window.history.scrollRestoration = 'manual';
 }
@@ -69,8 +69,15 @@ function introSobreListo(tipo) {
   intro.sobre = tipo;
   /* Ya salió el de CSS: el de 3D se queda sin estrenar y, para el resto de
      la página (el gesto, abrirSobre), como si no existiera. */
-  if (intro.elegido === 'css' && tipo === '3d') { window.sobre3d = null; return; }
+  if (intro.elegido === 'css' && tipo === '3d') { descartarSobre3d(); return; }
   introSiguiente();
+}
+
+/* El de 3D ya no va a salir: que suelte lo suyo (la tarjeta gráfica, el oído
+   a la ventana) y que nadie lo encuentre. */
+function descartarSobre3d() {
+  if (window.sobre3d) { window.sobre3d.retirar(); }
+  window.sobre3d = null;
 }
 
 function introSiguiente() {
@@ -80,7 +87,7 @@ function introSiguiente() {
     window.sobre3d.entrar();
   } else if (intro.sobre === 'css' || intro.tope) {
     intro.elegido = 'css';
-    if (window.sobre3d) { window.sobre3d = null; }
+    descartarSobre3d();
     capa.classList.add('intro-sobre');
   } else {
     return;
@@ -253,6 +260,8 @@ function revelarSecciones(c) {
 
 function quitarCapa() {
   if (capa) { capa.style.display = 'none'; }
+  // el sobre de 3D deja de escuchar la ventana y suelta la tarjeta gráfica
+  if (window.sobre3d) { window.sobre3d.retirar(); }
   // el álbum de detrás ya no se ve: fuera sus fotos y sus animaciones
   if (typeof galeriaFuera === 'function') { galeriaFuera(); }
   // la página ya está a la vista y usa sus propias copias

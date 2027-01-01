@@ -21,7 +21,7 @@ function seccionesTrasConfirmar() {
 
 /* A quien no puede venir le sobra todo lo que viene después de confirmar
    (empezando por una cuenta atrás que no va con él): se lo quitamos de la
-   página y del índice. Le queda el mensaje para nosotros, que es lo que sí
+   página. Le queda el mensaje para nosotros, que es lo que sí
    tiene sentido que nos deje. Si cambia de idea, vuelve todo. */
 function ajustarAlcance(asiste) {
   var fuera = seccionesTrasConfirmar();

@@ -1,183 +1,15 @@
-/* ---------- índice lateral ---------- */
-
-/* Un solo índice para todos los anchos: el botón en la esquina y el panel que
-   entra desde la izquierda. Hasta 62rem había un segundo índice, un raíl fijo
-   al lado del texto; con la invitación plantada a ancho de móvil dentro de su
-   marco ya no hay un «al lado» donde ponerlo, y de paso el escritorio se ve
-   igual que el teléfono, que es de lo que se trataba. */
-
-.nav-boton {
-  position: fixed;
-  top: var(--e2);
-  left: var(--e2);
-  z-index: 40;
-  width: 2.75rem;
-  height: 2.75rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: var(--piedra);
-  border: var(--linea);
-  border-radius: var(--r);
-}
-.nav-boton span {
-  display: block;
-  width: 18px;
-  height: 1px;
-  background: var(--tinta);
-  transition: transform .25s ease, opacity .2s ease;
-}
-.nav-boton span + span { margin-top: 5px; }
-.nav-boton[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-.nav-boton[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-.nav-boton[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-
-.nav-velo {
-  position: fixed;
-  top: 0; right: 0; bottom: 0; left: 0;
-  z-index: 30;
-  background: var(--velo);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity .3s ease, visibility .3s ease;
-}
-.nav-velo.visible { opacity: 1; visibility: visible; }
-
-.nav {
-  position: fixed;
-  top: 0; left: 0; bottom: 0;
-  z-index: 35;
-  width: min(76vw, 16rem);
-  padding: 4.75rem var(--margen) var(--e4);
-  background: var(--piedra);
-  border-right: var(--linea);
-  /* El panel se despega del velo en vez de quedarse plano contra él. */
-  box-shadow: var(--sombra-indice);
-  overflow-y: auto;
-  /* visibility apagada: con el panel cerrado los enlaces salen del orden
-     de tabulación en vez de quedarse fuera de pantalla y enfocables. */
-  visibility: hidden;
-  transform: translateX(-100%);
-  transition: transform .32s ease, visibility .32s ease;
-}
-.nav.abierto { visibility: visible; transform: none; }
-
-/* El hilo que encadena las entradas del índice. En la página la junta entre
-   dos secciones va horizontal, porque son pantallas que se tocan; aquí la
-   lista sí baja, así que el hilo baja con ella. Va de centro a centro de arco,
-   no de punta a punta de la lista.
-
-   Hay una lista por apartado —lo que queda, lo hecho y lo que está por venir—,
-   y cada una se cose la suya. */
-.nav-lista { list-style: none; margin: 0; padding: 0; position: relative; }
-.nav-lista::before {
-  content: '';
-  position: absolute;
-  left: 4px;
-  top: calc(.55rem + 5px);
-  bottom: calc(.55rem + 5px);
-  width: 1px;
-  background: var(--hueco);
-}
-.nav-lista li + li { margin-top: .125rem; }
-
-/* Los apartados de abajo del índice se abren con una versalita y un filete: la
-   lista de arriba es lo que queda por hacer, y de ahí para abajo ya es otra
-   cosa. La nota explica el apartado que viene detrás, así que va pegada a él. */
-.nav-rotulo {
-  margin: var(--e3) 0 var(--e1);
-  padding-top: var(--e2);
-  border-top: var(--linea);
-  font-family: var(--letra-rotulo);
-  font-size: calc(var(--t-rotulo) * var(--escala-rotulo));
-  font-weight: var(--peso-rotulo);
-  letter-spacing: var(--aire-rotulo);
-  text-transform: var(--caja-rotulo);
-  color: var(--musgo);
-}
-.nav-nota {
-  margin: 0 0 var(--e2);
-  font-size: var(--t-menor);
-  line-height: 1.35;
-  color: var(--musgo);
-  text-wrap: pretty;
-}
-
-.nav-enlace {
-  display: flex;
-  align-items: center;
-  gap: var(--e2);
-  padding: .55rem 0;
-  color: var(--musgo);
-  text-decoration: none;
-  font-family: var(--letra-rotulo);
-  font-size: calc(var(--t-menor) * var(--escala-rotulo));
-  letter-spacing: var(--aire-indice);
-  text-transform: var(--caja-rotulo);
-  transition: color .18s;
-}
-.nav-enlace:hover { color: var(--tinta); }
-
-/* El mismo arco de los títulos, a tamaño de viñeta. */
-.nav-punto {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  width: 9px;
-  height: 11px;
-  background: var(--piedra);
-  border: 1px solid var(--musgo);
-  border-radius: 50% 50% 1px 1px;
-  transition: background-color .22s, border-color .22s, transform .22s;
-}
-
-.nav-enlace[aria-current="true"] { color: var(--tinta); }
-.nav-enlace[aria-current="true"] .nav-punto {
-  background: var(--ocre);
-  border-color: var(--ocre);
-  transform: scale(1.2);
-}
-
-/* Las secciones cuyo formulario ya está guardado llevan el arco relleno: el
-   índice hace de lista de recados. En musgo y no en ocre, que es el color de
-   «aquí estás»; siendo las dos cosas a la vez manda el ocre. */
-.nav-enlace[data-hecho="true"] .nav-punto {
-  background: var(--musgo);
-  border-color: var(--musgo);
-}
-.nav-enlace[data-hecho="true"][aria-current="true"] .nav-punto {
-  background: var(--ocre);
-  border-color: var(--ocre);
-}
-
-/* Las que están en obras son la misma entrada, pero apagada y sin adónde ir:
-   un botón deshabilitado en vez de un enlace. Se ve el nombre y se ve que
-   todavía no se puede entrar, que es justo lo que hay que decir. */
-.nav-obra {
-  width: 100%;
-  padding: .55rem 0;
-  background: none;
-  border: 0;
-  text-align: left;
-  opacity: .6;
-}
-.nav-obra, .nav-obra:hover { color: var(--musgo); cursor: default; }
-
 /* ---------- saltar de sección ---------- */
 
 /* Dos flechas en la esquina de abajo. Con cada sección ocupando una pantalla o
    más, bajar a la siguiente a base de rueda o de dedo se hace largo: estas la
-   traen de un toque, y en el orden en que están puestas las secciones, que es
-   el mismo del índice —lo hecho al final incluido—. El hueco que se reservan
+   traen de un toque, y en el orden en que están puestas las secciones
+   —lo hecho al final incluido—. El hueco que se reservan
    abajo lo pone `--paso-hueco` en el padding de `.seccion`, así que no pisan
    nada. */
 .pasos {
   position: fixed;
   right: var(--e2);
   bottom: var(--e2);
-  /* Por debajo del velo del índice (30): con el panel abierto se apagan con
-     el resto de la página en vez de quedarse encendidas encima. */
   z-index: 25;
   display: flex;
   gap: var(--e1);
@@ -214,14 +46,11 @@
 }
 .paso path { fill: none; stroke: currentColor; stroke-width: 1.5; }
 
-/* Con marco, el botón, el panel y las flechas se meten dentro de él: el índice se abre
-   encima de la invitación, como en el teléfono, en vez de quedarse colgado de
-   la esquina de la pantalla a un palmo del papel. El punto de corte es el
-   mismo que el del marco en `css/base.css`; si se mueve uno, se mueven los
-   dos. `%` y no `vw` porque a un elemento fijo el tanto por ciento no le
-   cuenta la barra de scroll, y el marco va centrado sin ella. */
+/* Con marco, las flechas se meten dentro de él en vez de quedarse colgadas de
+   la esquina de la pantalla. El punto de corte es el mismo que el del marco en
+   `css/base.css`; si se mueve uno, se mueven los dos. `%` y no `vw` porque a un
+   elemento fijo el tanto por ciento no le cuenta la barra de scroll, y el marco
+   va centrado sin ella. */
 @media (min-width: 34rem) {
-  .nav-boton { left: max(var(--e2), calc(50% - var(--marco) / 2 + var(--e2))); }
-  .nav, .nav.abierto { left: max(0px, calc(50% - var(--marco) / 2)); }
   .pasos { right: max(var(--e2), calc(50% - var(--marco) / 2 + var(--e2))); }
 }

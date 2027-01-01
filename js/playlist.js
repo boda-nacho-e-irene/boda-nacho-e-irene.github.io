@@ -30,7 +30,7 @@ function estadoMusica(texto, mal) {
 }
 
 /* La lista ha cambiado: repintarla, poner al día el resumen de la sección —sin
-   plegarla, que el invitado está en ello— y el índice, que lleva la cuenta. */
+   plegarla, que el invitado está en ello— y el orden de la página. */
 function repasarCanciones() {
   pintarMisCanciones();
   repasarBloques('playlist');

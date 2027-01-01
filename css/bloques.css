@@ -55,8 +55,7 @@
   transition: max-height .45s ease, opacity .3s ease, visibility 0s;
 }
 /* visibility apagada al final de la transición: plegado, sus campos salen del
-   orden de tabulación en vez de quedarse invisibles y enfocables. Es el mismo
-   motivo que en `.nav`. */
+   orden de tabulación en vez de quedarse invisibles y enfocables. */
 .bloque.plegado .cuerpo {
   max-height: 0;
   opacity: 0;
