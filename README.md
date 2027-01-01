@@ -252,7 +252,7 @@ añade su
 entrada a `SECCIONES` en el mismo orden en que aparece.
 
 Orden de partida: presentación, inicio, fotos, el día, confirmar, alergias,
-cuenta atrás (con el *save the date* dentro), playlist, postboda, transporte. Dedicatoria,
+cuenta atrás (con el *save the date* dentro), playlist, transporte, postboda. Dedicatoria,
 alojamiento y sitio web no tienen contenido todavía y no se pintan (ver
 *Secciones sin contenido*).
 

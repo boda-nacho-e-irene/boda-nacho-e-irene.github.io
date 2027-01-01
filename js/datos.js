@@ -277,7 +277,7 @@ var TEXTOS = {
   resumen_postboda_no: 'No te quedas',
 
   cierre_aviso_no: 'Una vez enviado, ya no podrás cambiarlo desde aquí.',
-  cierre_aviso_todo: 'Cuando nos hayas enviado la asistencia, las alergias, la postboda y el autobús, ya no podrás cambiarlos desde aquí.',
+  cierre_aviso_todo: 'Cuando nos hayas enviado la asistencia, las alergias, el autobús y la postboda, ya no podrás cambiarlos desde aquí.',
   cierre_hecho: 'Ya lo tenemos todo. Si necesitas cambiar algo, avísanos directamente.',
   error_cerrado: 'Ya nos habías enviado el formulario completo, así que no hemos cambiado nada. Si necesitas corregir algo, avísanos.',
   titulo_mas_detalles: 'Unos detalles más',
