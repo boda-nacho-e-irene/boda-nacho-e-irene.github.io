@@ -24,8 +24,8 @@ function celda(valor, rotulo) {
          '<span class="rotulo">' + escapar(rotulo) + '</span></div>';
 }
 
-/* Pasado el día de la boda no hay nada que contar. Como la sección entonces no
-   se pinta, el índice lateral descarta su entrada él solo. */
+/* Pasado el día de la boda no hay nada que contar. La sección entonces no
+   se pinta. */
 function hayCuenta() {
   return objetivoMs !== null && Date.now() < finBodaMs;
 }

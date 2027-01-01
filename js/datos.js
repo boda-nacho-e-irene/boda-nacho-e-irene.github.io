@@ -44,12 +44,11 @@ var BODA = {
 
 /* El autobús: los dos trayectos, con sus horas de salida y sus paradas en
    orden. El `id` de cada trayecto sirve para enlazarlo directo
-   (…/?i=TOKEN#transporte-ida); el índice lateral entra por la sección entera.
+   (…/?i=TOKEN#transporte-ida).
 
    `salidas` admite varias horas (la vuelta hace el mismo camino dos veces) y
    cada parada lleva un `detalle` opcional con el punto exacto de recogida.
-   Si `trayectos` se queda vacío, la sección no se pinta y el índice descarta
-   sus entradas él solo, igual que con las fotos.
+   Si `trayectos` se queda vacío, la sección no se pinta.
 
    Cada trayecto se elige en su propia tabla: sus horas son botones, y una X
    para no coger ese autobús. Ida y vuelta se guardan por separado. */
@@ -73,15 +72,16 @@ var TRANSPORTE = {
   ]
 };
 
-/* Índice lateral: el orden manda, y es también el orden en que se pintan las
-   secciones. Cada `id` tiene que existir en la página o la entrada se descarta
-   sola. Para añadir una sección, crea el <section class="seccion" id="...">
-   dentro de pintar() (o mete una entrada en EN_OBRAS) y añádela aquí.
+/* Las secciones: el orden manda. Una entrada cuyo `id` no exista en la página
+   se descarta sola, y eso son las que aún no tienen contenido (las tres
+   últimas): tienen el sitio apuntado, pero no salen en ninguna parte. Para
+   añadir una sección, crea el <section class="seccion" id="..."> dentro de
+   pintar() y añádela aquí.
 
    Es el orden de partida, no el de siempre: en cuanto el invitado guarda un
-   formulario, su sección se va al final de la página y al apartado «Hecho» del
-   índice (ordenarSecciones(), en js/indice.js). Dentro de cada montón —lo que
-   queda y lo hecho— siguen mandando estas líneas. */
+   formulario, su sección se va al final de la página (ordenarSecciones(), en
+   js/indice.js). Dentro de cada montón —lo que queda y lo hecho— siguen
+   mandando estas líneas. */
 var SECCIONES = [
   { id: 'presentacion',  titulo: 'Presentación' },
   { id: 'inicio',        titulo: 'Inicio' },
@@ -92,21 +92,6 @@ var SECCIONES = [
   { id: 'dedicatoria',   titulo: 'Dedicatoria' },
   { id: 'alojamiento',   titulo: 'Alojamiento' },
   { id: 'sitio-web',     titulo: 'Sitio web' }
-];
-
-/* Secciones todavía en obras: **no se pintan**. Aparecen al final del índice,
-   como botones apagados bajo el aviso de que se habilitarán pronto, y en la
-   página no ocupan nada: hasta que tengan algo que enseñar, una pantalla con
-   una promesa dentro es una pantalla de más entre medias.
-
-   El `id` tiene que coincidir con el de SECCIONES —ahí es donde está apuntado
-   el sitio que le toca cuando se estrene— y el orden de aquí es el que llevan
-   en el menú. Para estrenar una: bórrala de esta lista y escribe su <section>
-   a mano en pintar(), en el sitio que dice SECCIONES. */
-var EN_OBRAS = [
-  { id: 'dedicatoria', titulo: 'Dedicatoria' },
-  { id: 'alojamiento', titulo: 'Alojamiento' },
-  { id: 'sitio-web',   titulo: 'Sitio web' }
 ];
 
 /* El subtítulo que aparece bajo los botones nada más elegir. */
@@ -209,7 +194,6 @@ var GALERIA_FILAS = [
    en tres para que no haya HTML dentro: el <strong> lo pone el código. */
 var TEXTOS = {
   presenta_rotulo: 'Nos casamos',
-  presenta_enlace: 'Confirma tu asistencia',
 
   inicio_saludo: 'Hola',
   inicio_cita_1: 'Como ya sabes',
@@ -304,11 +288,6 @@ var TEXTOS = {
   transporte_no_viaje: 'No cojo este autobús',
   titulo_mas_detalles: 'Unos detalles más',
   mas_detalles_intro: 'Con esto nos facilitas tener toda la información juntita. Si necesitas cambiar algo, preferimos que nos avises directamente a nosotros.',
-
-  indice_hecho: 'Hecho',
-  indice_proximamente: 'Próximamente',
-  indice_obras_nota: 'Estas secciones se habilitarán pronto.',
-  indice_hecho_voz: '(hecho)',
 
   guardando: 'Guardando…',
   error_guardar: 'No se ha podido guardar. Inténtalo otra vez.',

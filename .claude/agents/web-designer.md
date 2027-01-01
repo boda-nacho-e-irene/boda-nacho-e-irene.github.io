@@ -12,7 +12,7 @@ Read `AGENTS.md` and `README.md` first. Key rules:
 - Text color `#464E47`; details `#4BB9EC`, `#FFA600`, `#8FC243`; background `#F0DAB6`. These conflict with the palette in `css/base.css` (stone and ochre). Flag the conflict instead of picking a side.
 - Colors and fonts must come only from the `:root` tokens in `css/base.css`. Flag any hard-coded color or font-family elsewhere in `css/`.
 - Styles in `css/`, logic in `js/`, markup in `index.html`, one file per section.
-- Every section must have a link in the lateral navigation menu.
+- Navigation is just scrolling and the two section arrows. There is no lateral menu; do not ask for one.
 
 ## What to evaluate
 

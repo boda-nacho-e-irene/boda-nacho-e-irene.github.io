@@ -13,7 +13,6 @@
      Por transparencia: cada uno es su color base rebajado a un tanto por
      ciento. Escritos a mano aquí para el navegador viejo; el @supports de
      debajo los recalcula solos donde haya `color-mix`. */
-  --velo:        rgba(38,48,43,.35);
   --tinta-suave: rgba(38,48,43,.055);
   --ocre-suave:  rgba(156,107,36,.10);
   --pliegue:     rgba(38,48,43,.08);    /* dobleces del sobre y borde de la carta */
@@ -43,7 +42,6 @@
 
   /* Las sombras son color con una forma delante: viven aquí para que sigan a
      la tinta y no se queden de otro color al cambiar la paleta. */
-  --sombra-indice: 8px 0 28px rgba(38,48,43,.12);
   --sombra-sobre:  0 14px 30px rgba(38,48,43,.15);
   --sombra-lacre:  0 1px 3px rgba(38,48,43,.35);
 
@@ -112,7 +110,6 @@
   --aire-novios: calc(.22em * var(--aire-escala));
   --aire-marco:  calc(.16em * var(--aire-escala));
   --aire-rotulo: calc(.14em * var(--aire-escala));
-  --aire-indice: calc(.12em * var(--aire-escala));
   --aire-dato:   calc(.10em * var(--aire-escala));
   --aire-boton:  calc(.02em * var(--aire-escala));
   --aire-titulo: -.01em;
@@ -196,7 +193,6 @@
    invalidaría la declaración entera y dejaría esas zonas sin color. */
 @supports (color: color-mix(in srgb, #000 50%, #fff)) {
   :root {
-    --velo:        color-mix(in srgb, var(--tinta)  35%,  transparent);
     --tinta-suave: color-mix(in srgb, var(--tinta)  5.5%, transparent);
     --ocre-suave:  color-mix(in srgb, var(--ocre)   10%,  transparent);
     --pliegue:     color-mix(in srgb, var(--tinta)  8%,   transparent);
@@ -211,7 +207,6 @@
 
     --sombra:        0 1px 2px  color-mix(in srgb, var(--tinta) 4%,  transparent),
                      0 6px 20px color-mix(in srgb, var(--tinta) 6%,  transparent);
-    --sombra-indice: 8px 0 28px color-mix(in srgb, var(--tinta) 12%, transparent);
     --sombra-sobre:  0 14px 30px color-mix(in srgb, var(--tinta) 15%, transparent);
     --sombra-lacre:  0 1px 3px  color-mix(in srgb, var(--tinta) 35%, transparent);
   }
@@ -254,8 +249,6 @@ main { margin: 0 auto; }
    pantalla, así que al saltar a ella tiene que quedar clavada en la pantalla.
    Cualquier margen la baja —los 4.5rem de antes la dejaban 72 px más abajo— y
    entonces se ve el final de la anterior arriba y el contenido descentrado.
-   El título no se mete debajo del botón del índice porque va centrado y a media
-   altura, y el botón está arriba a la izquierda.
 
    Un trayecto sí: es un ancla de dentro de una sección, no una pantalla. */
 .trayecto { scroll-margin-top: 4.5rem; }
@@ -368,7 +361,7 @@ main { margin: 0 auto; }
   margin: 0 0 var(--e2);
 }
 
-/* Arco románico en miniatura: el mismo motivo que el sobre y el índice. Es un
+/* Arco románico en miniatura: el mismo motivo que el sobre. Es un
    rectángulo con las esquinas de arriba redondeadas y sin borde abajo, así que
    no hace falta ni SVG ni imagen para dibujarlo. */
 .arco-chico {

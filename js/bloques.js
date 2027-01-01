@@ -136,8 +136,8 @@ function estadoBloque(id, texto, mal) {
 }
 
 /* Lo que es igual en los tres envíos: bloquear el botón, contar lo que pasa y,
-   si sale bien, dar el campo por guardado, plegar el bloque y repasar el índice
-   —que es donde se ve la lista de recados—. */
+   si sale bien, dar el campo por guardado, plegar el bloque y bajar la
+   sección al final de la página. */
 function enviarBloque(id, cuerpo, campo, bien) {
   var boton = document.getElementById('enviar-' + id);
   boton.disabled = true;
