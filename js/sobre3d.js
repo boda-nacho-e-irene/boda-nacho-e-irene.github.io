@@ -28,6 +28,8 @@
   }
 
   if (!window.THREE) { avisar('css'); return; }
+  // Three.js ha llegado con el sobre de CSS ya fuera: no se monta nada
+  if (typeof intro !== 'undefined' && intro.elegido) return;
   var T = window.THREE;
   var enLaboratorio = /[?&]lab(?=[&=]|$)/.test(location.search);
   var alApagar = null;     // lo pone montar(): cómo retirarse si algo falla
@@ -711,6 +713,13 @@
     });
     window.addEventListener('resize', alRedimensionar);
 
+    /* El móvil puede quitarle la tarjeta gráfica a la página (falta de
+       memoria, vuelta de segundo plano). No lanza ningún error: el lienzo se
+       queda en blanco y el invitado, sin sello que arrastrar. Cuenta como
+       fallo. */
+    function alPerderGrafica() { apagar('se ha perdido el contexto WebGL'); }
+    lienzo.addEventListener('webglcontextlost', alPerderGrafica);
+
     /* ---------- la coreografía ---------- */
 
     function tramo(t, a, b) { return t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a); }
@@ -853,6 +862,8 @@
     function liberar() {
       alApagar = null;
       window.sobre3d = null;
+      // soltar el contexto también avisa de que se ha perdido: eso no es un fallo
+      lienzo.removeEventListener('webglcontextlost', alPerderGrafica);
       escena.traverse(function (o) {
         if (o.geometry) o.geometry.dispose();
         var mats = o.material ? [].concat(o.material) : [];
@@ -1007,15 +1018,19 @@
 
     /* Si algo falla de aquí en adelante: si ya se estaba abriendo, se acaba
        de abrir sin el 3D; si ya se veía cerrado, sube el de CSS en su lugar;
-       si aún no se veía, apagar() avisa y la entrada saca el de CSS. */
+       si aún no se veía, apagar() avisa y la entrada saca el de CSS. La
+       tarjeta gráfica se suelta un poco después, con la capa ya fundida. */
     alApagar = function () {
       corriendo = false;
+      setTimeout(function () {
+        try { liberar(); } catch (e) { /* ya estaba apagado */ }
+      }, 1000);
       window.removeEventListener('resize', alRedimensionar);
       capa.style.cursor = '';
       arrastre = null;
       if (estado === 'fuera') return;
+      estado = 'fuera';          // y el gesto de arrastrar deja de contar
       if (alTerminar) {
-        estado = 'fuera';
         if (!fundido && alFundir) alFundir();
         alTerminar();
       } else if (entrado) {

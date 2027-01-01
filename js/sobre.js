@@ -69,8 +69,15 @@ function introSobreListo(tipo) {
   intro.sobre = tipo;
   /* Ya salió el de CSS: el de 3D se queda sin estrenar y, para el resto de
      la página (el gesto, abrirSobre), como si no existiera. */
-  if (intro.elegido === 'css' && tipo === '3d') { window.sobre3d = null; return; }
+  if (intro.elegido === 'css' && tipo === '3d') { descartarSobre3d(); return; }
   introSiguiente();
+}
+
+/* El de 3D ya no va a salir: que suelte lo suyo (la tarjeta gráfica, el oído
+   a la ventana) y que nadie lo encuentre. */
+function descartarSobre3d() {
+  if (window.sobre3d) { window.sobre3d.retirar(); }
+  window.sobre3d = null;
 }
 
 function introSiguiente() {
@@ -80,7 +87,7 @@ function introSiguiente() {
     window.sobre3d.entrar();
   } else if (intro.sobre === 'css' || intro.tope) {
     intro.elegido = 'css';
-    if (window.sobre3d) { window.sobre3d = null; }
+    descartarSobre3d();
     capa.classList.add('intro-sobre');
   } else {
     return;
