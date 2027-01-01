@@ -480,11 +480,11 @@ En la esquina de abajo hay dos flechas que saltan a la sección anterior y a la
 siguiente, **en el orden en que están puestas hoy** —lo hecho al final
 incluido—. Con cada sección ocupando una
 pantalla o más, bajar a rueda o a dedo se hace largo; el salto es de sección a
-sección, tenga la de abajo una pantalla o tres. En la primera y en la última se
-apaga la flecha que no lleva a ninguna parte, apagada y no escondida para que la
-otra no cambie de sitio. Saltan
-desde la última sección cuyo borde superior haya pasado el 42% de la pantalla,
-que se mide en cada `scroll`, y viven en `js/indice.js` y
+sección, tenga la de abajo una pantalla o tres. La
+de bajar va a la primera sección que empieza más abajo y la de subir a la última
+que empieza más arriba; si no queda ninguna, al final o al principio de la
+página. Cada una se apaga solo cuando por su lado ya no queda página, apagada y
+no escondida para que la otra no cambie de sitio. Viven en `js/indice.js` y
 `css/indice.css`. El hueco que se reservan abajo para no pisar el contenido es
 `--paso-hueco`, que va en el padding de `.seccion`.
 

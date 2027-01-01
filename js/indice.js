@@ -134,6 +134,8 @@ function ordenarSecciones() {
 
 /* --- las flechas --- */
 
+var vigiaAlto = null;   // avisa de que la página ha cambiado de alto
+
 /* Se llama al pintar y cada vez que cambia el juego de secciones a la vista,
    así que empieza soltando lo que dejó la vez anterior. */
 function montarIndice() {
@@ -166,56 +168,58 @@ function montarIndice() {
 
   var atras = document.getElementById('paso-atras');
   var siguiente = document.getElementById('paso-siguiente');
-  var enCurso = 0;   // la sección que manda, por su sitio en `presentes`
 
-  /* El salto deja el borde de arriba de la sección clavado en el de la
-     pantalla, y de eso se encarga el navegador solo: la sección mide una
-     pantalla y no lleva `scroll-margin-top`, así que cae centrada. Deslizar es
+  /* Una sección a menos de esto del borde de arriba cuenta como puesta: así el
+     toque siguiente no se gasta en colocarla unos píxeles. */
+  var HOLGURA = 80;
+
+  function arriba(id) { return document.getElementById(id).getBoundingClientRect().top; }
+  function altura() { return window.pageYOffset || document.documentElement.scrollTop || 0; }
+  function tope() { return document.documentElement.scrollHeight - window.innerHeight; }
+
+  /* Se salta a la primera sección que empieza más abajo, o a la última que
+     empieza más arriba, en el orden en que están puestas hoy. Se mira dónde
+     empieza cada una y no cuál «manda» en la pantalla porque las hay más bajas
+     que una pantalla («Confirmar») y entonces se ven dos a la vez. Si no queda
+     ninguna por ese lado, al final o al principio de la página. Deslizar es
      cosa de `scroll-behavior: smooth` (y no desliza para quien haya pedido
-     menos movimiento). Saltar es de sección a sección, tenga la de abajo una
-     pantalla o tres, y en el orden en que están puestas hoy: lo hecho se va al
-     final, y las flechas van detrás. */
-  function saltar(paso) {
-    var destino = document.getElementById(presentes[enCurso + paso]);
-    if (destino) { destino.scrollIntoView(); }
-  }
-  atras.onclick = function () { saltar(-1); };
-  siguiente.onclick = function () { saltar(1); };
-
-  // Al girar la pantalla cambia el alto de las secciones, y con él cuál de
-  // ellas manda.
-  window.onresize = function () { repasar(); };
-
-  /* Apunta qué sección manda, que es de donde saltan las flechas. */
-  function marcar(id) {
-    for (var m = 0; m < presentes.length; m++) {
-      if (presentes[m] === id) { enCurso = m; }
-    }
-    atras.disabled = enCurso === 0;
-    siguiente.disabled = enCurso === presentes.length - 1;
-  }
-
-  /* Manda la última sección cuyo borde superior haya pasado la franja de
-     referencia. Con tres secciones sale más barato medirlas en cada scroll
-     que sostener un IntersectionObserver y su estado. */
-  function repasar() {
-    // La portada es corta: arriba del todo la franja ya cae en la sección
-    // siguiente, así que ahí mandamos la primera sin mirar nada más.
-    if ((window.pageYOffset || document.documentElement.scrollTop) < 8) {
-      marcar(presentes[0]);
-      return;
-    }
-    var franja = window.innerHeight * 0.42;
-    var mejor = presentes[0];
-    for (var n = 0; n < presentes.length; n++) {
-      if (document.getElementById(presentes[n]).getBoundingClientRect().top <= franja) {
-        mejor = presentes[n];
+     menos movimiento). */
+  atras.onclick = function () {
+    for (var i = presentes.length - 1; i >= 0; i--) {
+      if (arriba(presentes[i]) < -HOLGURA) {
+        document.getElementById(presentes[i]).scrollIntoView();
+        return;
       }
     }
-    marcar(mejor);
+    window.scrollTo(0, 0);
+  };
+  siguiente.onclick = function () {
+    for (var i = 0; i < presentes.length; i++) {
+      if (arriba(presentes[i]) > HOLGURA) {
+        document.getElementById(presentes[i]).scrollIntoView();
+        return;
+      }
+    }
+    window.scrollTo(0, tope());
+  };
+
+  /* Cada flecha se apaga solo cuando por su lado ya no queda página. */
+  function repasar() {
+    atras.disabled = altura() < 8;
+    siguiente.disabled = altura() > tope() - 8;
   }
 
-  /* Medir todas las secciones en cada evento de scroll sale caro: el navegador
+  // Al girar la pantalla cambia el alto de la página.
+  window.onresize = repasar;
+
+  // Y al desplegar o plegar un formulario, sin que haya scroll de por medio.
+  if (vigiaAlto) { vigiaAlto.disconnect(); }
+  if (window.ResizeObserver) {
+    vigiaAlto = new ResizeObserver(repasar);
+    vigiaAlto.observe(document.getElementById('contenido'));
+  }
+
+  /* Medir la página en cada evento de scroll sale caro: el navegador
      dispara muchos más scrolls que fotogramas pinta. Con el pestillo medimos
      una sola vez por fotograma. */
   var pendiente = false;
