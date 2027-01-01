@@ -130,26 +130,7 @@
   position: absolute;
   left: 0; right: 0; bottom: var(--e4);
   margin: 0;
-  /* Arriba el texto cae sobre el cielo, que es liso; aquí cae sobre el campo
-     de flores, que es lo más movido del cuadro. El mismo halo de papel, pero
-     en tres capas: junta lo bastante para que la línea se despegue del fondo
-     sin tener que meterle una caja detrás. */
-  text-shadow: 0 0 6px var(--capa-grano), 0 0 14px var(--capa-grano),
-               0 0 26px var(--capa-grano);
 }
-
-.presenta-enlace {
-  font-family: var(--letra-rotulo);
-  font-size: calc(var(--t-rotulo) * var(--escala-rotulo));
-  font-weight: var(--peso-rotulo);
-  letter-spacing: var(--aire-rotulo);
-  text-transform: var(--caja-rotulo);
-  color: var(--tinta);
-  text-decoration: none;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 3px;
-}
-.presenta-enlace:hover { color: var(--ocre); }
 
 /* La flecha de bajar: dos lados de un cuadrado girados 45º. Late como la
    pista del sobre para que se lea como una invitación a seguir. */
@@ -157,7 +138,7 @@
   display: block;
   width: 9px;
   height: 9px;
-  margin: var(--e3) auto 0;
+  margin: 0 auto;
   border-right: 1px solid var(--tinta);
   border-bottom: 1px solid var(--tinta);
   transform: rotate(45deg);

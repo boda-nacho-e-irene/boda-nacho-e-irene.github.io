@@ -8,7 +8,7 @@
 
    Todo el tema se controla poniendo custom properties en <html>. Eso le gana
    al :root de la hoja, cae sobre lo que el script pinte después y alcanza al
-   sobre y al índice, que viven fuera de #app. Por eso el panel no tiene que
+   sobre y a las flechas, que viven fuera de #app. Por eso el panel no tiene que
    reaplicar nada cuando la invitación se repinta.
 
    Con el resultado en la mano, el botón «Exportar» escupe las declaraciones
@@ -257,7 +257,7 @@
       familia: '--letra-cita', cursiva: '--cursiva-cita', escala: '--escala-cita' },
 
     { id: 'rotulo', n: 'Versalitas',
-      pista: 'los novios, el índice lateral, «Fecha · Hora · Lugar»',
+      pista: 'los novios, «Fecha · Hora · Lugar»',
       muestra: 'Fecha · Hora · Lugar',
       familia: '--letra-rotulo', peso: '--peso-rotulo', caja: '--caja-rotulo', escala: '--escala-rotulo' },
 
@@ -448,7 +448,7 @@
   function recuperar() {
     /* La dirección manda sobre lo guardado: así se puede mandar un tema por
        enlace y verlo tal cual en otro aparato. Va en la query y no en el hash
-       porque los enlaces del índice reescriben el hash a cada clic. */
+       para no pisar los enlaces directos a una sección. */
     var m = location.search.match(/[?&]tema=([^&]+)/);
     if (m) {
       try {
@@ -569,7 +569,7 @@
     },
     noViene: {
       n: 'No viene',
-      pista: 'media invitación escondida, índice corto y reloj parado',
+      pista: 'media invitación escondida y reloj parado',
       d: { ok: true, nombre: 'Tío Paco', asiste: 'NO', nota: 'Ese finde estoy fuera. Un abrazo enorme.', canciones: [] }
     },
     corto: {
@@ -1271,8 +1271,6 @@
       abrir.hidden = !cerrado;
     }
 
-    /* Con addEventListener y no con document.onkeydown: montarIndice() anula
-       ese hueco cada vez que se repinta el índice. */
     document.addEventListener('keydown', seguro(function (e) {
       if (e.key !== 'l' && e.key !== 'L') return;
       var t = e.target || {};

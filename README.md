@@ -23,7 +23,7 @@ css/base.css      los tokens de :root (color, tipos, espacio, forma); reset;
                   .seccion. Es el archivo que se toca para cambiar la pinta
 css/presentacion.css  la primera pantalla: nombres, fecha y sitio
 css/portada.css   portada, fotos y el día
-css/indice.css    índice lateral y flechas de saltar sección
+css/indice.css    las flechas de saltar sección y el pie
 css/transporte.css
 css/formulario.css
 css/bloques.css   los formularios plegables y sus resúmenes
@@ -31,7 +31,7 @@ css/playlist.css
 css/cuenta.css    cuenta atrás y guardar la fecha
 css/sobre.css     el sobre, la entrada y el revelado
 css/galeria.css   el álbum de tiras de fotos de detrás del sobre
-js/datos.js       valores de respaldo: API, BODA, SECCIONES, EN_OBRAS, TRANSPORTE,
+js/datos.js       valores de respaldo: API, BODA, SECCIONES, TRANSPORTE,
                   LUGAR_FOTOS, GALERIA_FOTOS, GALERIA_FILAS, ALERGENOS,
                   RESPUESTAS, MAX_CANCIONES, TEXTOS, y el estado
 js/configuracion.js  lo de la hoja por encima de datos.js: aplicarConfiguracion(),
@@ -43,7 +43,7 @@ js/sobre3d.js     el sobre en 3D (Three.js): la escena, el gesto y la carta
 js/cuenta.js      js/calendario.js
 js/transporte.js  js/playlist.js     js/formulario.js
 js/bloques.js     los formularios plegables, los resúmenes y los envíos
-js/indice.js      el índice lateral, las flechas de saltar sección y el orden
+js/indice.js      las flechas de saltar sección y el orden
                   de la página (lo hecho, al final)
 js/pintar.js      cargar(), pintar(), restaurar()
 lab/lab.css       el laboratorio de ?lab, que no se enlaza: lo baja cargar()
@@ -134,7 +134,9 @@ nombre entre corchetes en la columna A:
 
 - `[BODA]`, `[TEXTOS]`, `[RESPUESTAS]`, `[AJUSTES]`: columnas `clave | valor`.
 - `[ALERGENOS]`: columna `alergeno`.
-- `[SECCIONES]`, `[EN_OBRAS]`: columnas `id | titulo`.
+- `[SECCIONES]`: columnas `id | titulo`.
+- `[EN_OBRAS]`, y en `[TEXTOS]` las claves `presenta_enlace` e `indice_*`: la
+  página ya no las usa, se pueden borrar.
 - `[FOTOS]`: columnas `src | ancho | alto | alt | pie`. `src` es una ruta del
   repo (`img/foto.webp`) o una URL `https://`.
 - `[TRANSPORTE]`: columnas `id | titulo | salidas | elegible`. `salidas` son las
@@ -239,11 +241,12 @@ Los dos de golpe los levanta `scripts/servir.ps1`, que además saca la IP sola e
 imprime los cuatro enlaces. Esa carpeta es un apaño de cada uno: está excluida
 en `.git/info/exclude` y no sube al repositorio ni a la página.
 
-## Secciones e índice lateral
+## Secciones y navegación
 
 La invitación es una sola página partida en `<section class="seccion" id="...">`.
-El índice se genera desde la constante `SECCIONES` de `js/datos.js`: cada entrada
-es `{ id, titulo }` y se descarta sola si ese `id` no existe en la página.
+El orden lo da la constante `SECCIONES` de `js/datos.js`: cada entrada es
+`{ id, titulo }` y se descarta sola si ese `id` no existe en la página. No hay
+menú: se baja con el dedo o con las dos flechas de la esquina.
 
 Para añadir una sección: crea el `<section>` dentro de `pintar()`
 (`js/pintar.js`), sus estilos en un `css/` nuevo enlazado desde el `<head>`, y
@@ -252,8 +255,8 @@ entrada a `SECCIONES` en el mismo orden en que aparece.
 
 Orden de partida: presentación, inicio, fotos, el día, confirmar, alergias,
 cuenta atrás (con el *save the date* dentro), playlist, transporte. Dedicatoria,
-alojamiento y sitio web están en obras y todavía no se pintan (ver *Secciones en
-obras*).
+alojamiento y sitio web no tienen contenido todavía y no se pintan (ver
+*Secciones sin contenido*).
 
 De partida y no para siempre: **lo que el invitado ya ha contestado se va al
 final de la página** (ver *Lo hecho, al final*). `SECCIONES` sigue mandando
@@ -261,8 +264,8 @@ dentro de cada montón —lo que queda y lo hecho—, así que mover una línea 
 sigue moviendo la sección.
 
 *Presentación* es la primera pantalla, la que asoma al apartarse el sobre: los
-dos nombres de pila (`BODA.nombres`), la fecha, el sitio y un enlace a
-*Confirmar*, sobre la acuarela de `img/presentacion.webp`. Se lleva el alto
+dos nombres de pila (`BODA.nombres`), la fecha, el sitio y una
+flecha que invita a bajar, sobre la acuarela de `img/presentacion.webp`. Se lleva el alto
 entero de la pantalla y, en móvil, también el ancho. Lo personal —«Hola,
 fulano»— es la sección siguiente, *inicio*, que sigue siendo la portada de toda
 la vida.
@@ -310,7 +313,7 @@ dura el desvanecido es `--fundido`, en el `:root`. Una sección con un fondo
 propio no tiene que hacer nada para fundirse: le basta con su `background`.
 
 Una sección **no lleva `scroll-margin-top`**, y es a propósito: mide una
-pantalla, así que al saltar a ella —desde el índice o desde las flechas— tiene
+pantalla, así que al saltar a ella —desde las flechas o desde un enlace directo— tiene
 que quedar clavada en la pantalla, y cualquier margen la baja y la descentra.
 Lo lleva `.trayecto`, que es un ancla de dentro de una sección y no una
 pantalla.
@@ -357,7 +360,7 @@ cuanto más grande mejor, pero el archivo pesa para todos: 1600 px de ancho y
 menos de 300 KB es un buen sitio donde parar.
 
 Las 34rem del corte están en dos sitios y tienen que ir a la par: el modo marco
-en `css/base.css` y la colocación del índice en `css/indice.css`.
+en `css/base.css` y la colocación de las flechas en `css/indice.css`.
 
 ### Emblema de sección
 
@@ -379,7 +382,7 @@ El arco se dibuja primero y el icono solo lo sustituye si llega a cargarse, así
 que una sección sin icono se queda con el suyo sin enterarse: ni parpadea ni da
 un salto de maqueta. Los `id` son los de `SECCIONES`: `inicio`, `fotos`,
 `el-dia`, `confirmar`, `alergias`, `cuenta-atras`, `playlist`, `transporte`
-(`presentacion` no lleva emblema, y las que están en obras no se pintan).
+(`presentacion` no lleva emblema, y las que no tienen contenido no se pintan).
 
 El icono entra como `<img>`, y a un `<img>` la hoja de estilos no puede cambiarle
 el color: dibújalo ya en el ocre de la casa, `#9C6B24`. Manda su altura y no su
@@ -406,29 +409,11 @@ da 404 en un repositorio de proyecto.
 Pages sirve esa página en rutas de cualquier profundidad, y una ruta relativa
 se rompería en cuanto la URL fallida tuviera una carpeta de más.
 
-### Secciones en obras
+### Secciones sin contenido
 
-Las que todavía no tienen contenido viven en la constante `EN_OBRAS`
-(`js/datos.js`, `{ id, titulo }`) y **no se pintan**: en la página no ocupan
-nada. Salen solo al final del índice, como botones apagados debajo de
-*Próximamente* y de la línea que dice que se habilitarán pronto
-(`listaEnObras()`, en `js/indice.js`).
-
-Antes cada una se llevaba su pantalla con un sello *En preparación* y una
-promesa dentro. Una pantalla que no dice nada es una pantalla de más entre
-medias: el invitado la cruza tres veces para llegar a lo siguiente. Apagadas en
-el menú se sigue viendo que hay más invitación en camino, y la página se queda
-solo con lo que ya tiene algo que enseñar.
-
-El `id` tiene que coincidir con el de `SECCIONES`: ahí es donde está apuntado el
-sitio que le toca a la sección cuando se estrene —y de qué lado del corte de
-*Confirmar* queda—. El orden de `EN_OBRAS` es el que llevan entre ellas en el
-menú.
-
-Para estrenar una: borra su entrada de `EN_OBRAS` y escribe su `<section>` a
-mano en `pintar()` (`js/pintar.js`), en el sitio que dice `SECCIONES`. Si se te
-olvida lo segundo, la sección desaparece también del menú y el índice descarta
-su entrada él solo; no se rompe nada.
+*Dedicatoria*, *Alojamiento* y *Sitio web* están en `SECCIONES`, que les guarda
+el sitio, pero no tienen `<section>` y no salen en ninguna parte. Para estrenar
+una, escribe su `<section>` en `pintar()` (`js/pintar.js`).
 
 ### Formularios independientes y plegado
 
@@ -464,8 +449,7 @@ Las piezas, todas en `js/bloques.js` (su hoja, en `css/bloques.css`):
   están en la hoja, y es eso y no los campos del formulario lo que da algo por
   hecho: un chip marcado sin enviar no cuenta.
 
-Las secciones con formulario ya guardado se marcan además en el índice lateral
-(`data-hecho`, arco relleno en musgo) y se bajan al final de la página: ahí es
+Las secciones con formulario ya guardado se bajan al final de la página: ahí es
 donde la invitación se lee como una lista de recados (ver *Lo hecho, al
 final*).
 
@@ -477,7 +461,7 @@ no puede venir, y allí no se lo esconde.
 
 ### Quien no puede venir
 
-Al pulsar *No podré ir* desaparecen de la página y del índice todas las
+Al pulsar *No podré ir* desaparecen de la página todas las
 secciones posteriores a *Confirmar* (cuenta atrás incluida, y su reloj se
 para). Se quedan la portada, las fotos, el día y la propia confirmación con su
 *Un mensaje para nosotros*, para que pueda escribirnos igualmente. Si cambia de
@@ -492,44 +476,32 @@ cambia lo que le toca esconder a quien no viene.
 Cada opción enciende además un subtítulo bajo los botones, con los textos de la
 constante `RESPUESTAS`.
 
-El índice es el mismo a todos los anchos: un panel que se abre con el botón de
-la esquina superior y se cierra al elegir, con `Esc` o tocando fuera. Con marco
-(ver *Una pantalla por sección*) el botón y el panel se meten dentro de él, así
-que en el portátil se abre encima de la invitación y no en la esquina de la
-pantalla. La sección activa se marca con `aria-current`, midiendo las secciones
-en cada `scroll`: manda la última cuyo borde superior haya pasado el 42% de la
-pantalla.
-
-Va en tres apartados, en el mismo orden que la página: primero lo que queda por
-hacer, debajo *Hecho* y al final *Próximamente*, con las secciones en obras
-apagadas. Los dos de abajo solo salen si hay algo que poner en ellos.
-
 En la esquina de abajo hay dos flechas que saltan a la sección anterior y a la
 siguiente, **en el orden en que están puestas hoy** —lo hecho al final
-incluido—, que es el mismo que enseña el índice. Con cada sección ocupando una
+incluido—. Con cada sección ocupando una
 pantalla o más, bajar a rueda o a dedo se hace largo; el salto es de sección a
 sección, tenga la de abajo una pantalla o tres. En la primera y en la última se
 apaga la flecha que no lleva a ninguna parte, apagada y no escondida para que la
-otra no cambie de sitio. Salen de la misma cuenta que marca el índice —la
-sección que él señala es de donde saltan— y viven con él en `js/indice.js` y
+otra no cambie de sitio. Saltan
+desde la última sección cuyo borde superior haya pasado el 42% de la pantalla,
+que se mide en cada `scroll`, y viven en `js/indice.js` y
 `css/indice.css`. El hueco que se reservan abajo para no pisar el contenido es
 `--paso-hueco`, que va en el padding de `.seccion`.
 
 ### Lo hecho, al final
 
-En cuanto un formulario se guarda, su sección se va al final de la página y al
-apartado *Hecho* del índice. La invitación funciona así como una lista de
+En cuanto un formulario se guarda, su sección se va al final de la página. La invitación funciona así como una lista de
 recados: arriba lo que todavía nos tiene que decir, abajo lo que ya está
 contestado, y nada que volver a cruzar para llegar a lo siguiente.
 
 Lo hace `ordenarSecciones()` (`js/indice.js`), y lo llama `montarIndice()`, que
-es lo que corre cada vez que algo se guarda o se esconde: la página y el índice
+es lo que corre cada vez que algo se guarda o se esconde: la página y las flechas
 se reordenan a la vez y nunca dicen cosas distintas. Qué está hecho lo dice
 `seccionHecha(id)`, o sea el resumen del bloque, igual que el plegado; las
 secciones que no piden nada no cuentan y se quedan donde están.
 
 Dentro de cada montón manda `SECCIONES`, así que dos secciones nunca se cruzan
-entre sí. El índice y las flechas leen el orden **del DOM**
+entre sí. Las flechas leen el orden **del DOM**
 (`seccionesPuestas()`) y no la constante, que es el orden de partida.
 
 Reordenar con la página a media altura le cambiaría al invitado lo que tiene
@@ -550,8 +522,7 @@ separados por una línea fina. Las dos cosas hablan del mismo día y por separad
 no daban para una sección cada una.
 
 La pinta `seccionCuenta()`, y el bloque de guardar la fecha `bloqueCalendario()`.
-Pasado el día de la boda no se pinta ninguna de las dos y el índice descarta su
-entrada él solo.
+Pasado el día de la boda no se pinta ninguna de las dos.
 
 El botón *Añadir a mi calendario* fabrica un `.ics` en el propio navegador
 —`contenidoIcs()`, sin pedir nada al backend— y lo baja como `boda.ics`: es el
@@ -585,8 +556,7 @@ que con las fotos.
 
 Los trayectos se pintan en paralelo —ida a un lado, vuelta al otro, separados
 por una línea fina— en cuanto la pantalla llega a 23rem; por debajo se apilan.
-El `id` de cada uno sirve para enlazarlo directo (`…/?i=TOKEN#transporte-ida`);
-en el índice lateral entra la sección entera, no cada trayecto.
+El `id` de cada uno sirve para enlazarlo directo (`…/?i=TOKEN#transporte-ida`).
 
 ### Elegir autobús de vuelta
 
@@ -613,8 +583,7 @@ repasarlas a mano.
 ## Fotos
 
 La sección *Fotos* la pinta `seccionFotos()` (`js/fotos.js`) a partir de la
-constante `FOTOS` de `js/datos.js`. Con la lista vacía no hay sección y el índice
-descarta su entrada él solo, igual que con la cuenta atrás.
+constante `FOTOS` de `js/datos.js`. Con la lista vacía no hay sección, igual que con la cuenta atrás.
 
 Los archivos van en `img/`, en `.webp`:
 

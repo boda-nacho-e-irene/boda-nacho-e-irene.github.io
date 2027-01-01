@@ -1,4 +1,4 @@
-/* --- navegación: el índice lateral y las flechas de saltar sección --- */
+/* --- navegación: el orden de la página y las flechas de saltar sección --- */
 
 /* Una sección está hecha cuando su formulario ya está guardado, o sea cuando
    tiene resumen. Las que no piden nada no cuentan. */
@@ -13,18 +13,10 @@ function seccionHecha(id) {
   return false;
 }
 
-/* El nombre con el que la sección sale en el índice. */
-function tituloDe(id) {
-  for (var i = 0; i < SECCIONES.length; i++) {
-    if (SECCIONES[i].id === id) return SECCIONES[i].titulo;
-  }
-  return id;
-}
-
 /* --- el orden de la página --- */
 
 /* Los `id` de las secciones que están puestas, en el orden en que están **hoy**
-   en la página. El índice y las flechas van por aquí y no por `SECCIONES`: lo
+   en la página. Las flechas van por aquí y no por `SECCIONES`: lo
    hecho se baja al final, así que esa constante es el orden de partida y el DOM
    el de ahora. */
 function seccionesPuestas() {
@@ -83,7 +75,7 @@ function mismoOrden(contenido, orden) {
    se cruza con nada.
 
    Lo llama montarIndice(), que es lo que corre cada vez que algo se guarda o se
-   esconde: la página y el índice se reordenan a la vez y nunca dicen cosas
+   esconde: la página y las flechas se reordenan a la vez y nunca dicen cosas
    distintas. */
 function ordenarSecciones() {
   var contenido = document.getElementById('contenido');
@@ -135,45 +127,12 @@ function ordenarSecciones() {
      en vez de dejar que se le cuele otra por debajo. Lo que acaba de bajar al
      final es casi siempre la suya —se reordena justo al guardar su formulario,
      o al apuntar una canción con la playlist abierta—, y sacarle la pantalla
-     de debajo en ese momento es quitarle de delante lo que estaba mirando. El
-     cambio de orden lo cuenta el índice; la página no da ningún salto. */
+     de debajo en ese momento es quitarle de delante lo que estaba mirando. La
+     página no da ningún salto. */
   if (suya) { desplazar(suya.getBoundingClientRect().top - altura); }
 }
 
-/* --- el índice --- */
-
-function entradaIndice(id) {
-  var hecho = seccionHecha(id);
-  return '<li><a class="nav-enlace" href="#' + escapar(id) + '"'
-       + (hecho ? ' data-hecho="true"' : '') + '>'
-       + '<span class="nav-punto" aria-hidden="true"></span>'
-       + '<span>' + escapar(tituloDe(id)) + '</span>'
-       + (hecho ? '<span class="solo-voz"> ' + escapar(t('indice_hecho_voz')) + '</span>' : '')
-       + '</a></li>';
-}
-
-/* Las secciones en obras no se pintan en la página: se quedan aquí abajo, como
-   botones apagados debajo de la línea que dice que están por venir. Así se ve
-   que hay más invitación en camino sin que el invitado se tropiece con una
-   pantalla vacía cada vez que baja. El botón no lleva enlace porque no hay
-   adónde ir. */
-function listaEnObras() {
-  if (!EN_OBRAS || !EN_OBRAS.length) return '';
-
-  var lista = '';
-  for (var i = 0; i < EN_OBRAS.length; i++) {
-    lista += '<li><button type="button" class="nav-enlace nav-obra" disabled>' +
-               '<span class="nav-punto" aria-hidden="true"></span>' +
-               '<span>' + escapar(EN_OBRAS[i].titulo) + '</span>' +
-             '</button></li>';
-  }
-
-  return '<p class="nav-rotulo" id="nav-obras-rotulo">' + escapar(t('indice_proximamente')) + '</p>' +
-         '<p class="nav-nota" id="nav-obras-nota">' + escapar(t('indice_obras_nota')) + '</p>' +
-         '<ul class="nav-lista" aria-labelledby="nav-obras-rotulo nav-obras-nota">' +
-           lista +
-         '</ul>';
-}
+/* --- las flechas --- */
 
 /* Se llama al pintar y cada vez que cambia el juego de secciones a la vista,
    así que empieza soltando lo que dejó la vez anterior. */
@@ -181,45 +140,17 @@ function montarIndice() {
   ordenarSecciones();
 
   var presentes = seccionesPuestas();
-  var pendientes = '';
-  var hechas = '';
 
-  document.body.style.overflow = '';
   window.onscroll = null;
   window.onresize = null;
-  document.onkeydown = null;
 
-  for (var i = 0; i < presentes.length; i++) {
-    if (seccionHecha(presentes[i])) { hechas += entradaIndice(presentes[i]); }
-    else { pendientes += entradaIndice(presentes[i]); }
-  }
-
-  /* Con una sola sección el índice sobra. Lo vaciamos en vez de dejarlo estar:
-     esto también se llama al ocultar secciones, y el de antes se quedaría con
-     enlaces a lo que ya no hay. */
+  /* Con una sola sección las flechas sobran: no hay adónde saltar. */
   if (presentes.length < 2) {
     document.getElementById('navegacion').innerHTML = '';
     return;
   }
 
-  /* El índice va en tres apartados, en el mismo orden que la página: lo que
-     queda por hacer, lo ya hecho y lo que está por venir. */
-  var listas = pendientes ? '<ol class="nav-lista">' + pendientes + '</ol>' : '';
-  if (hechas) {
-    listas += '<p class="nav-rotulo" id="nav-hechas-rotulo">' + escapar(t('indice_hecho')) + '</p>' +
-              '<ol class="nav-lista" aria-labelledby="nav-hechas-rotulo">' + hechas + '</ol>';
-  }
-  listas += listaEnObras();
-
   document.getElementById('navegacion').innerHTML =
-    '<button type="button" class="nav-boton" id="nav-boton" aria-expanded="false"' +
-      ' aria-controls="nav-indice" aria-label="Índice de la invitación">' +
-      '<span></span><span></span><span></span>' +
-    '</button>' +
-    '<div class="nav-velo" id="nav-velo"></div>' +
-    '<nav class="nav" id="nav-indice" aria-label="Secciones de la invitación">' +
-      listas +
-    '</nav>' +
     '<nav class="pasos" aria-label="Saltar de sección">' +
       '<button type="button" class="paso" id="paso-atras" aria-label="Sección anterior">' +
         '<svg viewBox="0 0 16 12" aria-hidden="true">' +
@@ -233,20 +164,9 @@ function montarIndice() {
       '</button>' +
     '</nav>';
 
-  var boton = document.getElementById('nav-boton');
-  var panel = document.getElementById('nav-indice');
-  var velo  = document.getElementById('nav-velo');
-  var enlaces = panel.getElementsByTagName('a');
   var atras = document.getElementById('paso-atras');
   var siguiente = document.getElementById('paso-siguiente');
   var enCurso = 0;   // la sección que manda, por su sitio en `presentes`
-
-  function abrir(si) {
-    boton.setAttribute('aria-expanded', si ? 'true' : 'false');
-    panel.className = si ? 'nav abierto' : 'nav';
-    velo.className  = si ? 'nav-velo visible' : 'nav-velo';
-    document.body.style.overflow = si ? 'hidden' : '';
-  }
 
   /* El salto deja el borde de arriba de la sección clavado en el de la
      pantalla, y de eso se encarga el navegador solo: la sección mide una
@@ -262,31 +182,12 @@ function montarIndice() {
   atras.onclick = function () { saltar(-1); };
   siguiente.onclick = function () { saltar(1); };
 
-  boton.onclick = function () { abrir(boton.getAttribute('aria-expanded') !== 'true'); };
-  velo.onclick  = function () { abrir(false); };
-  for (var j = 0; j < enlaces.length; j++) {
-    enlaces[j].onclick = function () { abrir(false); };
-  }
-  document.onkeydown = function (e) {
-    var esc = e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27;
-    if (esc && boton.getAttribute('aria-expanded') === 'true') { abrir(false); }
-  };
-  // El panel es el mismo a todos los anchos, así que al girar la pantalla no
-  // hay que cerrarlo; lo que sí cambia es el alto de las secciones, y con él
-  // cuál de ellas manda.
+  // Al girar la pantalla cambia el alto de las secciones, y con él cuál de
+  // ellas manda.
   window.onresize = function () { repasar(); };
 
-  /* La sección que manda es la misma para el índice y para las flechas, así
-     que se marcan juntas: lo que el índice señala es de donde saltan. */
+  /* Apunta qué sección manda, que es de donde saltan las flechas. */
   function marcar(id) {
-    for (var k = 0; k < enlaces.length; k++) {
-      if (enlaces[k].getAttribute('href') === '#' + id) {
-        enlaces[k].setAttribute('aria-current', 'true');
-      } else {
-        enlaces[k].removeAttribute('aria-current');
-      }
-    }
-
     for (var m = 0; m < presentes.length; m++) {
       if (presentes[m] === id) { enCurso = m; }
     }

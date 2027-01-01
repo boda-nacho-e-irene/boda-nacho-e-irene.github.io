@@ -10,7 +10,7 @@ var sinMovimiento = !!(window.matchMedia &&
    vale: la invitación se pinta tarde —cuando contesta el backend—, así que ese
    regreso llega con el sobre ya delante y tapándolo, y al apartarse el sobre
    la invitación aparecía empezada por la mitad en vez de por la presentación.
-   Le quitamos el encargo; quien quiera volver a su sitio tiene el índice. */
+   Le quitamos el encargo. */
 if (window.history && 'scrollRestoration' in window.history) {
   window.history.scrollRestoration = 'manual';
 }
