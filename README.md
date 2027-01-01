@@ -586,7 +586,8 @@ vacía: a quien contestó entonces se le vuelve a preguntar.
 
 ## Postboda
 
-`seccionPostboda()` (`js/postboda.js`) pregunta quién se queda a la postboda y
+`seccionPostboda()` (`js/postboda.js`) pregunta quién se queda a la postboda, un
+mini evento al día siguiente (no es la fiesta de Aguilar, que es esa noche), y
 guarda `SI` o `NO` en la columna `postboda`. El backend la busca por su cabecera
 y la crea detrás de la última la primera vez que alguien contesta.
 

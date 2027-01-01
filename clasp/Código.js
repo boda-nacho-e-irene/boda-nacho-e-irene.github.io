@@ -494,7 +494,7 @@ function filasConfiguracionInicial_() {
     ['transporte_guardar', 'Guardar mi autobús'],
     ['transporte_guardado', 'Guardado. Te guardamos sitio.'],
     ['titulo_postboda', 'Postboda'],
-    ['postboda_intro', 'Después del evento seguimos la fiesta en Aguilar. Cuéntanos si te quedas, para saber cuántos seremos.'],
+    ['postboda_intro', 'Al día siguiente de la boda haremos un mini evento para alargar la celebración. Cuéntanos si te quedas, para saber cuántos seremos.'],
     ['postboda_pregunta', '¿Te quedas a la postboda?'],
     ['cierre_aviso_no', 'Una vez enviado, ya no podrás cambiarlo desde aquí.'],
     ['cierre_aviso_todo', 'Cuando nos hayas enviado la asistencia, las alergias, la postboda y el autobús, ya no podrás cambiarlos desde aquí.'],
