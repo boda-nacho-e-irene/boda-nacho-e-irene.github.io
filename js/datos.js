@@ -16,9 +16,10 @@ var BODA = {
 
   fecha:  '17 de Julio de 2027',
   lugar:  'Convento de Mave, Palencia',
-  // Los dos sitios del día: la ceremonia y la recepción.
+  // Los dos sitios del día: la ceremonia y la recepción. El que lleva
+  // `conHora` enseña debajo la 'hora' de aquí abajo.
   lugares: [
-    { etiqueta: 'Ceremonia', nombre: 'Iglesia de Santa María de Mave' },
+    { etiqueta: 'Ceremonia', nombre: 'Iglesia de Santa María de Mave', conHora: true },
     { etiqueta: 'Recepción', nombre: 'Hotel El Convento' }
   ],
   hora:   '12:30',
@@ -222,6 +223,7 @@ var TEXTOS = {
   lugar_intro: 'Queríamos un sitio con naturaleza, con iglesia y que pillase muuuy cerquita. Nada se nos resiste.',
   dia_fecha: 'Fecha',
   dia_hora: 'Hora',
+  dia_a_las: 'a las {hora}',
   dia_lugar: 'Lugar',
   dia_mapa: 'Ver cómo llegar',
 
