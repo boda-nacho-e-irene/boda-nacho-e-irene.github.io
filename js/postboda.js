@@ -1,5 +1,8 @@
 /* --- postboda: quién se queda --- */
 
+/* «Aún no lo sé» se guarda, pero no cierra el formulario: quien lo elige tiene
+   que poder volver a decirnos sí o no (formularioCerrado_(), en clasp/Código.js). */
+
 function elegirPostboda(valor) {
   postboda = valor;
   marcarOpcion('postboda', 'postboda', valor);
@@ -8,8 +11,8 @@ function elegirPostboda(valor) {
 
 function enviarPostboda() {
   if (!postboda) return;
-  enviarBloque('postboda', { token: token, postboda: postboda === 'si' }, ['postboda'],
-               postboda === 'si' ? t('postboda_guardado_si') : t('postboda_guardado_no'));
+  enviarBloque('postboda', { token: token, postboda: postboda }, ['postboda'],
+               t('postboda_guardado_' + postboda));
 }
 
 function seccionPostboda() {
@@ -19,7 +22,8 @@ function seccionPostboda() {
              '<p class="ayuda">' + escapar(t('postboda_intro')) + '</p>' +
              preguntaOpciones('postboda', t('postboda_pregunta'), [
                { v: 'si', texto: t('postboda_si') },
-               { v: 'no', texto: t('postboda_no') }
+               { v: 'no', texto: t('postboda_no') },
+               { v: 'nose', texto: t('postboda_nose') }
              ]) +
              '<button type="button" class="enviar" id="enviar-postboda" disabled>' +
                escapar(t('postboda_enviar')) + '</button>'

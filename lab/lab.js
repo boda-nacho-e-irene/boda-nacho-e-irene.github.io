@@ -646,7 +646,8 @@
         ok: true,
         guardado: escritos,
         cerrado: hecho('asiste') &&
-                 (!viene || (hecho('alergenos') && ['postboda', 'ida', 'vuelta'].every(hecho)))
+                 (!viene || (hecho('alergenos') && window.postboda !== 'nose' &&
+                  ['postboda', 'ida', 'vuelta'].every(hecho)))
       });
     }), 300);
   }

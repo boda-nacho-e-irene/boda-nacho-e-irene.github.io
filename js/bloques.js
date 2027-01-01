@@ -134,8 +134,7 @@ function resumenAlergias() {
 }
 
 function resumenPostboda() {
-  if (!guardado.postboda) return '';
-  return postboda === 'si' ? t('resumen_postboda_si') : t('resumen_postboda_no');
+  return guardado.postboda ? t('resumen_postboda_' + postboda) : '';
 }
 
 /* Sale solo cuando están guardados los dos trayectos. */

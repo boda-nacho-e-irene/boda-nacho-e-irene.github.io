@@ -10,7 +10,7 @@ const HOJA_CONFIG = 'Configuracion';
  *   A: token   B: nombre   C: asiste   D: fecha_respuesta   E: alergenos   F: nota
  *   G: vuelta  (parada en la que le deja el autobús de vuelta, o "No")
  *   H: ida     (parada en la que coge el autobús de ida, o "No")
- *   postboda   (SI o NO; se crea sola al final, ver colPostboda_)
+ *   postboda   (SI, NO o NO SE; se crea sola al final, ver colPostboda_)
  *
  * Pestaña "Canciones" (se crea sola con la primera sugerencia):
  *   A: id   B: fecha   C: token   D: nombre   E: cancion
@@ -37,7 +37,7 @@ const CAMPOS = {
   nota:      { col: COL.nota,      valor: function (v) { return String(v || '').slice(0, 1000); } },
   vuelta:    { col: COL.vuelta,    valor: function (v) { return String(v || '').slice(0, 20); } },
   ida:       { col: COL.ida,       valor: function (v) { return String(v || '').slice(0, 20); } },
-  postboda:  { col: null,          valor: function (v) { return v === true ? 'SI' : 'NO'; } }
+  postboda:  { col: null,          valor: function (v) { return { si: 'SI', no: 'NO', nose: 'NO SE' }[v] || ''; } }
 };
 
 const COL_C = { id: 1, fecha: 2, token: 3, nombre: 4,
@@ -192,7 +192,8 @@ function cancionesFuera_(lista) {
  * más cambios desde la invitación:
  *   - si no viene, basta con que lo haya dicho;
  *   - si viene, tienen que estar las alergias, la postboda y los dos trayectos del
- *     autobús. Las canciones son opcionales y no cuentan.
+ *     autobús. Las canciones son opcionales y no cuentan, y un «aún no lo sé» en
+ *     la postboda lo deja abierto hasta que diga sí o no.
  *
  * Sale de las celdas y no de una marca aparte a propósito: para reabrirle el
  * formulario a alguien basta con vaciar en la hoja la celda que haya que
@@ -201,7 +202,7 @@ function cancionesFuera_(lista) {
 function formularioCerrado_(r) {
   const asiste = String(r.asiste || '').trim().toUpperCase();
   if (asiste === 'NO') return true;
-  return asiste === 'SI' && !!(r.alergenos && r.postboda && r.ida && r.vuelta);
+  return asiste === 'SI' && !!(r.alergenos && /^(SI|NO)$/.test(r.postboda) && r.ida && r.vuelta);
 }
 
 /** GET ?token=XXXX -> { ok, nombre, asiste, alergenos, nota, ida, vuelta, postboda, cerrado, canciones, config } */
@@ -496,7 +497,7 @@ function filasConfiguracionInicial_() {
     ['transporte_guardar', 'Guardar mi autobús'],
     ['transporte_guardado', 'Guardado. Te guardamos sitio.'],
     ['titulo_postboda', 'Postboda'],
-    ['postboda_intro', 'Al día siguiente de la boda haremos un mini evento para alargar la celebración. Cuéntanos si te quedas, para saber cuántos seremos.'],
+    ['postboda_intro', 'Al día siguiente nos juntaremos para comer y alargar la celebración, escuchar las mejores historias, ver las fotos...'],
     ['postboda_pregunta', '¿Te quedas a la postboda?'],
     ['cierre_aviso_no', 'Una vez enviado, ya no podrás cambiarlo desde aquí.'],
     ['cierre_aviso_todo', 'Cuando nos hayas enviado la asistencia, las alergias, el autobús y la postboda, ya no podrás cambiarlos desde aquí.'],
@@ -680,7 +681,7 @@ function quitarCancion_(datos, token, fila) {
  * manda solo sus campos y los demás se quedan como estaban:
  *   { "token": "XXXX", "asiste": true, "nota": "…" }      ← Confirmar
  *   { "token": "XXXX", "alergenos": "Gluten, Marisco" }   ← Alergias
- *   { "token": "XXXX", "postboda": true }                 ← Postboda
+ *   { "token": "XXXX", "postboda": "si" }                 ← Postboda
  *   { "token": "XXXX", "ida": "Palencia", "vuelta": "No" } ← Transporte
  *
  * Enviado todo, contesta { ok: false, error: 'cerrado' } y no escribe nada.

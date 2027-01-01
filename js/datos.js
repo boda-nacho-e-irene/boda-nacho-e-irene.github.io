@@ -268,15 +268,18 @@ var TEXTOS = {
   resumen_bus_no: 'Sin autobús',
 
   titulo_postboda: 'Postboda',
-  postboda_intro: 'Al día siguiente de la boda haremos un mini evento para alargar la celebración. Cuéntanos si te quedas, para saber cuántos seremos.',
+  postboda_intro: 'Al día siguiente nos juntaremos para comer y alargar la celebración, escuchar las mejores historias, ver las fotos...',
   postboda_pregunta: '¿Te quedas a la postboda?',
   postboda_si: 'Sí, me quedo',
   postboda_no: 'No me quedo',
+  postboda_nose: 'Aún no lo sé',
   postboda_enviar: 'Guardar mi respuesta',
   postboda_guardado_si: 'Guardado. ¡Nos vemos al día siguiente!',
   postboda_guardado_no: 'Guardado. Gracias por avisarnos.',
+  postboda_guardado_nose: 'Guardado. Cuando lo sepas, vuelve a este enlace y cuéntanoslo.',
   resumen_postboda_si: 'Te quedas',
   resumen_postboda_no: 'No te quedas',
+  resumen_postboda_nose: 'Aún no lo sabes',
 
   cierre_aviso_no: 'Una vez enviado, ya no podrás cambiarlo desde aquí.',
   cierre_aviso_todo: 'Cuando nos hayas enviado la asistencia, las alergias, el autobús y la postboda, ya no podrás cambiarlos desde aquí.',
@@ -306,7 +309,7 @@ var token = (function () {
 var elegido = null;          // true | false | null
 var marcados = {};           // alérgenos seleccionados
 var bus = { quiere: null, parada: null, trayectos: null };  // ver js/transporte.js
-var postboda = null;         // 'si' | 'no' | null
+var postboda = null;         // 'si' | 'no' | 'nose' | null
 
 /* Lo que ya está en la hoja, campo a campo. Es lo que da un formulario por
    hecho —y por tanto lo que se pliega—, y no lo que haya en los campos: un chip

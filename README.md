@@ -586,10 +586,13 @@ vacía: a quien contestó entonces se le vuelve a preguntar.
 
 ## Postboda
 
-`seccionPostboda()` (`js/postboda.js`) pregunta quién se queda a la postboda, un
-mini evento al día siguiente (no es la fiesta de Aguilar, que es esa noche), y
-guarda `SI` o `NO` en la columna `postboda`. El backend la busca por su cabecera
+`seccionPostboda()` (`js/postboda.js`) pregunta quién se queda a la postboda, la
+comida del día siguiente (no es la fiesta de Aguilar, que es esa noche), y guarda
+`SI`, `NO` o `NO SE` en la columna `postboda`. El backend la busca por su cabecera
 y la crea detrás de la última la primera vez que alguien contesta.
+
+Con `NO SE` el formulario no se cierra: el invitado puede volver a entrar y
+cambiarlo, hasta que diga sí o no.
 
 ## Fotos
 

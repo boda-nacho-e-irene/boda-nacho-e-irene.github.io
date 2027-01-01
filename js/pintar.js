@@ -295,7 +295,7 @@ function restaurar(d) {
     if (sueltos.length) { document.getElementById('otros').value = sueltos.join(', '); }
   }
   restaurarBus(d.ida, d.vuelta);
-  if (d.postboda) { elegirPostboda(d.postboda === 'SI' ? 'si' : 'no'); }
+  if (d.postboda) { elegirPostboda({ SI: 'si', NO: 'no' }[d.postboda] || 'nose'); }
   if (d.nota) { document.getElementById('nota').value = d.nota; }
   if (d.asiste === 'SI') { elegir(true); }
   else if (d.asiste === 'NO') { elegir(false); }
