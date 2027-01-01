@@ -562,8 +562,8 @@ function filasConfiguracionInicial_() {
     ['trayecto', 'orden', 'lugar', 'detalle'],
     ['transporte-ida', '1', 'Venta de Baños', 'Ayuntamiento'],
     ['transporte-ida', '2', 'Palencia', 'San Lázaro'],
-    ['transporte-ida', '3', 'Mave', ''],
-    ['transporte-vuelta', '1', 'Mave', ''],
+    ['transporte-ida', '3', 'Convento de Mave', ''],
+    ['transporte-vuelta', '1', 'Convento de Mave', ''],
     ['transporte-vuelta', '2', 'Palencia', 'San Lázaro'],
     ['transporte-vuelta', '3', 'Venta de Baños', 'Ayuntamiento']
   ];
