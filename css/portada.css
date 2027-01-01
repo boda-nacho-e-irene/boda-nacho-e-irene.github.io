@@ -218,12 +218,6 @@
   line-height: 1.25;
   color: var(--tinta);
 }
-.lugar-hora {
-  margin: var(--e1) 0 0;
-  font-size: var(--t-ui);
-  font-weight: 700;
-  color: var(--tinta);
-}
 
 /* La tira: la pista lleva dos tandas iguales y avanza media pista, así que el
    bucle cierra sin saltos. `width: max-content` para que las fotos no se

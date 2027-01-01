@@ -75,8 +75,6 @@ function lugaresDelDia() {
     html += '<div class="lugar">' +
               '<p class="lugar-rotulo">' + escapar(l.etiqueta) + '</p>' +
               '<p class="lugar-nombre">' + escapar(l.nombre) + '</p>' +
-              (l.conHora && BODA.hora
-                ? '<p class="lugar-hora">' + escapar(t('dia_a_las', { hora: BODA.hora })) + '</p>' : '') +
             '</div>';
   }
   return '<div class="lugares">' + html + '</div>';
