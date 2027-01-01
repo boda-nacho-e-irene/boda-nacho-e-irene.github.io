@@ -554,7 +554,9 @@
         nombre: 'Familia Fernández de Villaverde',
         asiste: 'SI',
         alergenos: 'Gluten, Marisco',
+        ida: '10:00',
         vuelta: '23:30',
+        cerrado: true,
         nota: 'Nos hace muchísima ilusión. ¿Podemos llevar a la niña?',
         canciones: [
           { id: 'p1', cancion: 'Lucha de gigantes', artista: 'Antonio Vega' },
@@ -570,7 +572,7 @@
     noViene: {
       n: 'No viene',
       pista: 'media invitación escondida y reloj parado',
-      d: { ok: true, nombre: 'Tío Paco', asiste: 'NO', nota: 'Ese finde estoy fuera. Un abrazo enorme.', canciones: [] }
+      d: { ok: true, nombre: 'Tío Paco', asiste: 'NO', cerrado: true, nota: 'Ese finde estoy fuera. Un abrazo enorme.', canciones: [] }
     },
     corto: {
       n: 'Sin nada',
@@ -589,6 +591,7 @@
        alérgenos y las canciones de la variante de antes se quedan pegados. */
     window.marcados = {};
     window.elegido = null;
+    window.ida = null;
     window.vuelta = null;
     window.canciones = d.canciones || [];
 
@@ -633,7 +636,17 @@
         return;
       }
 
-      alTerminar({ ok: true });
+      /* Como el backend: dice qué campos ha escrito y si con eso queda cerrado
+         (formularioCerrado_() en clasp/Código.js). */
+      var escritos = Object.keys(c).filter(function (k) { return k !== 'token'; });
+      var hecho = function (k) { return window.guardado[k] || escritos.indexOf(k) >= 0; };
+      var viene = 'asiste' in c ? c.asiste : window.elegido;
+      alTerminar({
+        ok: true,
+        guardado: escritos,
+        cerrado: hecho('asiste') &&
+                 (!viene || (hecho('alergenos') && tramosPedidos().every(hecho)))
+      });
     }), 300);
   }
 

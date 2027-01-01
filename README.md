@@ -419,7 +419,7 @@ una, escribe su `<section>` en `pintar()` (`js/pintar.js`).
 
 Cada sección que nos pide algo lleva su formulario dentro y su propio botón de
 enviar, y guarda solo lo suyo: *Confirmar* manda `asiste` y `nota`, *Alergias*
-manda `alergenos`, *Transporte* manda `vuelta`, y *Playlist* guarda cada canción
+manda `alergenos`, *Transporte* manda `ida` y `vuelta`, y *Playlist* guarda cada canción
 al añadirla. Ninguna espera a las demás, así que la invitación se contesta a
 trozos, en el orden que quiera el invitado.
 
@@ -458,6 +458,30 @@ porque compartían su botón de enviar—, y la elección de autobús de vuelta 
 vuelto a *Transporte*, con los recorridos. En *Confirmar* se queda *Un mensaje
 para nosotros*: es lo único de esa sección que también tiene sentido para quien
 no puede venir, y allí no se lo esconde.
+
+### Enviado del todo, cerrado
+
+Mientras falte algo, cada formulario se puede abrir con *Cambiar* y reenviar.
+Cuando está todo, queda cerrado y desde la invitación ya no se cambia nada:
+
+- Quien viene lo cierra al tener enviadas la asistencia, las alergias y los dos
+  autobuses. Las canciones son opcionales y no cuentan: cerrado el formulario
+  se pueden añadir hasta el tope, pero no quitar ni sustituir las que hay.
+- Quien no viene lo cierra al enviar la confirmación.
+
+Lo decide y lo hace cumplir el backend (`formularioCerrado_()` en
+`clasp/Código.js`), que rechaza el envío con `error: 'cerrado'`: así vale igual
+en otro móvil o en una pestaña que se quedó abierta. El navegador solo lee el
+`cerrado` que le llega, esconde los botones *Cambiar* y *Quitar* y pone la línea
+de aviso (`repasarCierre()`, en `js/bloques.js`). **Sin una implementación nueva
+del Apps Script no se cierra nada.**
+
+**Para reabrirle el formulario a un invitado**, vacía en la hoja la celda que
+haya que cambiar (`asiste`, `alergenos`, `ida` o `vuelta`). No hay ninguna marca
+aparte. También se puede corregir la celda a mano, sin reabrir nada.
+
+Por eso el autobús lleva botón de enviar en vez de guardarse al tocar la hora:
+puede ser lo último que falte, y un toque equivocado lo dejaría cerrado.
 
 ### Quien no puede venir
 

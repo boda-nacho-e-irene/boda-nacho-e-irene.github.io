@@ -151,7 +151,36 @@ function cancionesFuera_(lista) {
   });
 }
 
-/** GET ?token=XXXX -> { ok, nombre, asiste, alergenos, nota, ida, vuelta, canciones, config } */
+/* Los autobuses por los que se pregunta, 'ida' y 'vuelta', según la hoja de
+   configuración. Si no dice nada, los dos, como en js/datos.js. */
+function tramosPedidos_(config) {
+  const lista = (config.transporte || [])
+    .map(function (t) { return t.id.replace(/^transporte-/, ''); })
+    .filter(function (t) { return t === 'ida' || t === 'vuelta'; });
+  return lista.length ? lista : ['ida', 'vuelta'];
+}
+
+/*
+ * ¿Ha enviado ya el formulario por completo? Con eso queda cerrado y no admite
+ * más cambios desde la invitación:
+ *   - si no viene, basta con que lo haya dicho;
+ *   - si viene, tienen que estar las alergias y los autobuses. Las canciones son
+ *     opcionales y no cuentan.
+ *
+ * Sale de las celdas y no de una marca aparte a propósito: para reabrirle el
+ * formulario a alguien basta con vaciar en la hoja la celda que haya que
+ * cambiar.
+ */
+function formularioCerrado_(fila, config) {
+  const f = hoja_().getRange(fila, 1, 1, COL.ida).getValues()[0];
+  const hay = function (campo) { return String(f[COL[campo] - 1]).trim() !== ''; };
+
+  const asiste = String(f[COL.asiste - 1]).trim().toUpperCase();
+  if (asiste === 'NO') return true;
+  return asiste === 'SI' && hay('alergenos') && tramosPedidos_(config).every(hay);
+}
+
+/** GET ?token=XXXX -> { ok, nombre, asiste, alergenos, nota, ida, vuelta, cerrado, canciones, config } */
 function doGet(e) {
   const token = String((e.parameter && e.parameter.token) || '').trim();
   if (!token) return json_({ ok: false, error: 'sin_token' });
@@ -159,6 +188,7 @@ function doGet(e) {
   const fila = buscarFila_(token);
   if (!fila) return json_({ ok: false, error: 'no_encontrado' });
 
+  const config = configuracionSegura_();
   const f = hoja_().getRange(fila, COL.nombre, 1, 7).getValues()[0];
   // f = [nombre, asiste, fecha, alergenos, nota, vuelta, ida]
   return json_({
@@ -169,8 +199,9 @@ function doGet(e) {
     nota: f[4] || '',
     ida: vueltaTexto_(f[6]),
     vuelta: vueltaTexto_(f[5]),
+    cerrado: formularioCerrado_(fila, config),
     canciones: cancionesFuera_(cancionesDe_(token)),
-    config: configuracionSegura_()
+    config: config
   });
 }
 
@@ -467,6 +498,10 @@ function filasConfiguracionInicial_() {
     ['transporte_guardado', 'Guardado. Te guardamos sitio.'],
     ['resumen_vuelta', 'Vuelta a las {hora}'],
     ['resumen_sin_vuelta', 'Sin autobús de vuelta'],
+    ['cierre_aviso_no', 'Una vez enviado, ya no podrás cambiarlo desde aquí.'],
+    ['cierre_aviso', 'Cuando nos hayas enviado la asistencia, las alergias y el autobús, ya no podrás cambiarlos desde aquí.'],
+    ['cierre_hecho', 'Ya lo tenemos todo. Si necesitas cambiar algo, avísanos directamente.'],
+    ['error_cerrado', 'Ya nos habías enviado el formulario completo, así que no hemos cambiado nada. Si necesitas corregir algo, avísanos.'],
     ['indice_hecho', 'Hecho'],
     ['indice_proximamente', 'Próximamente'],
     ['indice_obras_nota', 'Estas secciones se habilitarán pronto.'],
@@ -528,8 +563,8 @@ function filasConfiguracionInicial_() {
     ['trayecto', 'orden', 'lugar', 'detalle'],
     ['transporte-ida', '1', 'Venta de Baños', 'Ayuntamiento'],
     ['transporte-ida', '2', 'Palencia', 'San Lázaro'],
-    ['transporte-ida', '3', 'Mave', ''],
-    ['transporte-vuelta', '1', 'Mave', ''],
+    ['transporte-ida', '3', 'Convento de Mave', ''],
+    ['transporte-vuelta', '1', 'Convento de Mave', ''],
     ['transporte-vuelta', '2', 'Palencia', 'San Lázaro'],
     ['transporte-vuelta', '3', 'Venta de Baños', 'Ayuntamiento']
   ];
@@ -542,9 +577,16 @@ function filasConfiguracionInicial_() {
  * invitación sean independientes: antes se escribía C a G de una vez y guardar
  * solo la hora del autobús borraba los alérgenos.
  *
+ * Con el formulario ya enviado por completo no escribe nada (ver
+ * formularioCerrado_). Se mira aquí y no solo en el navegador porque el mismo
+ * enlace se puede abrir en otro móvil o llevar horas abierto en una pestaña.
+ *
  * Devuelve el objeto de respuesta, sin serializar.
  */
 function guardarRespuesta_(datos, fila) {
+  const config = configuracionSegura_();
+  if (formularioCerrado_(fila, config)) return { ok: false, error: 'cerrado' };
+
   const h = hoja_();
   const escritos = [];
 
@@ -564,13 +606,16 @@ function guardarRespuesta_(datos, fila) {
   if (!escritos.length) return { ok: false, error: 'sin_campos' };
 
   h.getRange(fila, COL.fecha).setValue(new Date());
-  return { ok: true, guardado: escritos };
+  return { ok: true, guardado: escritos, cerrado: formularioCerrado_(fila, config) };
 }
 
 /*
  * Añade una canción. Con MAX_CANCIONES ya puestas, la nueva escribe encima de
  * la más vieja: así nadie se queda sin poder cambiar de idea. Repetir una que
  * ya tiene no gasta hueco.
+ *
+ * Con el formulario cerrado se pueden seguir añadiendo mientras quede hueco,
+ * pero no sustituir ni quitar las que ya están.
  */
 function guardarCancion_(datos, token, fila) {
   const cancion = String(datos.cancion || '').trim().slice(0, 200);
@@ -608,7 +653,12 @@ function guardarCancion_(datos, token, fila) {
   const h = hojaCanciones_();
   let quitada = null;
 
-  if (suyas.length >= maxCanciones_()) {
+  const llena = suyas.length >= maxCanciones_();
+  if (llena && formularioCerrado_(fila, configuracionSegura_())) {
+    return { ok: false, error: 'cerrado' };
+  }
+
+  if (llena) {
     // Escribir encima en vez de borrar y añadir: no mueve el resto de filas.
     const vieja = suyas[0];
     quitada = { cancion: vieja.cancion, artista: vieja.artista };
@@ -626,7 +676,9 @@ function guardarCancion_(datos, token, fila) {
 
 /* Quita una canción por su id. El token tiene que coincidir: nadie borra las
    de otro. */
-function quitarCancion_(datos, token) {
+function quitarCancion_(datos, token, fila) {
+  if (formularioCerrado_(fila, configuracionSegura_())) return { ok: false, error: 'cerrado' };
+
   const id = String(datos.id || '').trim();
   if (!id) return { ok: false, error: 'sin_id' };
 
@@ -648,8 +700,9 @@ function quitarCancion_(datos, token) {
  * manda solo sus campos y los demás se quedan como estaban:
  *   { "token": "XXXX", "asiste": true, "nota": "…" }      ← Confirmar
  *   { "token": "XXXX", "alergenos": "Gluten, Marisco" }   ← Alergias
- *   { "token": "XXXX", "ida": "10:00" }                   ← Transporte (ida)
- *   { "token": "XXXX", "vuelta": "21:30" }                ← Transporte (vuelta)
+ *   { "token": "XXXX", "ida": "10:00", "vuelta": "21:30" } ← Transporte
+ *
+ * Enviado todo, contesta { ok: false, error: 'cerrado' } y no escribe nada.
  *
  * Canción:
  *   { "token": "XXXX", "accion": "cancion", "cancion": "…", "artista": "…",
@@ -675,11 +728,14 @@ function doPost(e) {
 
     const accion = String(datos.accion || 'rsvp');
     if (accion === 'cancion') return json_(guardarCancion_(datos, token, fila));
-    if (accion === 'quitar_cancion') return json_(quitarCancion_(datos, token));
+    if (accion === 'quitar_cancion') return json_(quitarCancion_(datos, token, fila));
     return json_(guardarRespuesta_(datos, fila));
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {
+    // Que lo escrito esté en la hoja antes de soltar el turno: si no, otro envío
+    // del mismo invitado podría leer la fila vieja y colarse con el cierre hecho.
+    SpreadsheetApp.flush();
     lock.releaseLock();
   }
 }

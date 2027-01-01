@@ -171,6 +171,7 @@ function pintar(d) {
           '<button type="button" class="enviar" id="enviar-confirmar" disabled>' +
             escapar(t('confirmar_enviar')) + '</button>'
         ) +
+        lineaCierre('confirmar') +
       '</section>' +
 
       seccionMasDetalles() +
@@ -241,8 +242,8 @@ function pintar(d) {
     if (id) { quitarCancion(id); }
   };
 
-  /* Las horas de cada recorrido y la X son la elección: un clic guarda ese
-     tramo. Un solo manejador en la sección, que las horas se repintan enteras. */
+  /* Las horas de cada recorrido y la X son la elección: un clic marca ese
+     tramo y el botón los envía. Un solo manejador en la sección, que las horas se repintan enteras. */
   var cajaTransporte = document.getElementById('transporte');
   if (cajaTransporte) {
     cajaTransporte.onclick = function (e) {
@@ -250,6 +251,7 @@ function pintar(d) {
       if (!b || !b.getAttribute('data-tramo')) return;
       elegirTramo(b.getAttribute('data-tramo'), b.getAttribute('data-v'));
     };
+    document.getElementById('enviar-transporte').onclick = enviarTransporte;
   }
 
   ponerIconos();
@@ -262,6 +264,7 @@ function pintar(d) {
    vienen en el mismo GET, así que se reponen aquí igual que los alérgenos. */
 function restaurar(d) {
   canciones = d.canciones || [];
+  cerrado = !!d.cerrado;
   pintarMisCanciones();
 
   /* Los alérgenos vuelven en una sola línea de texto: lo que coincide con un
@@ -303,6 +306,7 @@ function restaurar(d) {
   guardado.vuelta = !!d.vuelta;
 
   repasarEnvioAlergias();
+  repasarEnvioTransporte();
   repasarBloques();
   montarIndice();
 }

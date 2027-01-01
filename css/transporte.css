@@ -7,6 +7,7 @@
 
 /* Base = pantalla estrecha: uno debajo del otro. */
 .trayectos { display: grid; gap: var(--e4); }
+#enviar-transporte { margin-top: var(--e4); }
 
 /* En cuanto caben, van en paralelo —ida a un lado, vuelta al otro— separados
    por la misma línea fina que las juntas del resto de la página. El grid se

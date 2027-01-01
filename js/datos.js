@@ -287,6 +287,10 @@ var TEXTOS = {
   resumen_ida: 'Ida a las {hora}',
   resumen_sin_ida: 'Sin autobús de ida',
   transporte_no_viaje: 'No cojo este autobús',
+  cierre_aviso_no: 'Una vez enviado, ya no podrás cambiarlo desde aquí.',
+  cierre_aviso: 'Cuando nos hayas enviado la asistencia, las alergias y el autobús, ya no podrás cambiarlos desde aquí.',
+  cierre_hecho: 'Ya lo tenemos todo. Si necesitas cambiar algo, avísanos directamente.',
+  error_cerrado: 'Ya nos habías enviado el formulario completo, así que no hemos cambiado nada. Si necesitas corregir algo, avísanos.',
   titulo_mas_detalles: 'Unos detalles más',
   mas_detalles_intro: 'Con esto nos facilitas tener toda la información juntita. Si necesitas cambiar algo, preferimos que nos avises directamente a nosotros.',
 
@@ -318,6 +322,10 @@ var vuelta = null;           // hora del autobús de vuelta, SIN_TRAMO, o null
    marcado sin enviar no cuenta. Se llena al cargar con lo que devuelve el
    backend y en cada envío que sale bien. */
 var guardado = { asiste: false, alergenos: false, ida: false, vuelta: false };
+
+/* true cuando ya nos lo ha enviado todo y no admite más cambios. Lo decide el
+   backend (formularioCerrado_() en clasp/Código.js), que es quien los rechaza. */
+var cerrado = false;
 
 var canciones = [];          // las que ya ha mandado este invitado
 var hallazgos = [];          // lo último que devolvió iTunes

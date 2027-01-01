@@ -37,7 +37,8 @@ function repasarCanciones() {
   montarIndice();
 }
 
-/* Las que ya ha mandado, cada una con su botón de quitar. */
+/* Las que ya ha mandado, cada una con su botón de quitar mientras el formulario
+   siga abierto. */
 function pintarMisCanciones() {
   var caja = document.getElementById('mis-canciones');
   if (!caja) return;
@@ -53,8 +54,9 @@ function pintarMisCanciones() {
     html += '<li>' +
               '<span class="pista"><b>' + escapar(c.cancion) + '</b>' +
                 '<span>' + escapar(c.artista || t('playlist_sin_artista')) + '</span></span>' +
-              '<button type="button" class="quitar" data-id="' + escapar(c.id) + '">' +
-                escapar(t('playlist_quitar')) + '</button>' +
+              (cerrado ? '' :
+                '<button type="button" class="quitar" data-id="' + escapar(c.id) + '">' +
+                  escapar(t('playlist_quitar')) + '</button>') +
             '</li>';
   }
   caja.innerHTML = html;
@@ -165,7 +167,7 @@ function anadirCancion(c) {
     enlace: c.enlace
   }), function (d) {
     if (!d || !d.ok) {
-      estadoMusica(t('error_guardar'), true);
+      estadoMusica(textoError(d, t('error_guardar')), true);
       return;
     }
     canciones = d.canciones || [];
@@ -191,7 +193,7 @@ function quitarCancion(id) {
     token: token, accion: 'quitar_cancion', id: id
   }), function (d) {
     if (!d || !d.ok) {
-      estadoMusica(t('playlist_error_quitar'), true);
+      estadoMusica(textoError(d, t('playlist_error_quitar')), true);
       return;
     }
     canciones = d.canciones || [];
